@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>建立三级标签字典 · Media Core</title><link rel="stylesheet" href="guide.css"></head>
+<body><nav aria-label="主导航"><a href="../../index.html">← Media Core 首页</a><a href="../voc-taxonomy-builder/SKILL.md">Skill 原文</a><a href="../voc-taxonomy-builder/references/intake.md">构建设置与导出说明</a></nav>
+<main><header><small>使用手册　/　voc-taxonomy-builder</small><h1>建立三级标签字典</h1><p>把用户原话整理成一套可重复使用的分类规则。已有旧字典时，可以对照新反馈修订并另存版本。</p></header>
+<dl><dt>准备</dt><dd>本机浏览器、Python 和 openpyxl。可直接用本地材料，无需连接 MCP。</dd><dt>输入</dt><dd>研究问题，可附反馈表、访谈材料或旧字典</dd><dt>交付</dt><dd>三级 Excel 字典、判定规则和证据记录</dd></dl>
+<h2>在 AI 客户端发起任务</h2><p>安装同名 Skill 后，在支持读取工作目录和运行本地脚本的客户端中发送下面这段话。请将示例中的产品名和材料换成自己的。</p>
+<blockquote>请用 voc-taxonomy-builder 打开构建设置。根据小星芒手机的采集结果，按体验维度建立三级标签字典。优先看评论正文，区分语音识别准确性与响应速度。</blockquote>
+<h2>操作步骤</h2><ol>
+<li><h3>选资料和原文列</h3><p>在弹窗选择文件及用于归纳的列。型号等字段可作背景。没有材料时选择仅按要求构建，生成的候选字典需用真实反馈校准。</p></li>
+<li><h3>确定一级划分</h3><p>想知道哪个功能要改，可按功能划分。想跨功能比较准确性、速度等表现，可按体验维度划分。默认随机抽取最多 300 条，也可选 500 条或全部。核对后点击「开始构建」。</p></li>
+<li><h3>用相邻标签试判</h3><p>例如模拟原话“它听不懂我的方言”，可归入「准确性 → 语音识别 → 方言识别」。另找“听懂了，但要等很久”检验边界。检查三级定义能否区分这两句。</p></li>
+</ol><h2>如何验收</h2><p>确认每个可选标签有编码、定义、命中条件和易混项。抽查证据能否定位原表行列。模拟句只用于解释规则。修订时记录旧编码如何对应新版本。</p><h2>下一步</h2><p>保留字典版本号，与待处理原表一起交给打标工具。</p></main>
+<footer aria-label="相关手册"><a href="guaikei-collect.html">← 批量采集帖子与评论</a><a href="voc-excel-tagger.html">逐条打标并回填 Excel →</a></footer></body></html>

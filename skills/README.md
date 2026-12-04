@@ -1,53 +1,23 @@
-# 技能包
+# Media Core 使用与安装
 
-这里收录可以复制、安装和使用的完整技能包。每个技能使用独立目录，入口文件命名为 `SKILL.md`。
+[项目首页](../index.html) · [演示与示例指令](../demo.html) · [MCP 配置图解](mcp/guaikei/index.html)
 
-| 技能 | 用途 | 使用条件 |
-| --- | --- | --- |
-| [怪 K 双平台采集 V1](guaikei-collect/SKILL.md) | 按关键词采集抖音和小红书公开主帖，按需补充评论、回复和作者资料，导出 Excel | 需要已连接的 GUAIKEI MCP |
-| [social-voc-analysis](social-voc-analysis/SKILL.md) | 分析社媒观点、场景与行为，开展舆情、竞品、需求与体验研究，生成证据可追溯的报告 | 支持本地材料离线分析；在线补采需要已连接的 GUAIKEI MCP |
+| 环节 | 用途 | 交付 | 手册与演示 |
+| --- | --- | --- | --- |
+| [接通社媒数据](mcp/guaikei/README.md) | 准备服务权限，在客户端配置连接。先查几条公开内容，核对平台、原文和来源链接。 | 可用连接与样本 | [使用手册](mcp/guaikei/overview.html) · [演示](../demo.html#1) |
+| [批量采集帖子和评论](guaikei-collect/SKILL.md) | 选小红书或抖音，确认关键词、时间范围和数量上限。按需采集评论、回复和作者信息。 | 采集结果 Excel | [使用手册](guides/guaikei-collect.html) · [演示](../demo.html#2) |
+| [建立三级标签字典](voc-taxonomy-builder/SKILL.md) | 用样本或研究要求定义标签。写清每个标签的适用条件，以及容易混淆的情况。 | 标签字典 Excel | [使用手册](guides/voc-taxonomy-builder.html) · [演示](../demo.html#3) |
+| [逐条打标并核对原文](voc-excel-tagger/SKILL.md) | 同时选择字典和原始数据表，指定分析列。逐条判断，校验标签编码和原文证据，回填到结果表。 | 带标签和证据的 Excel | [使用手册](guides/voc-excel-tagger.html) · [演示](../demo.html#4) |
+| [形成研究报告](social-voc-analysis/SKILL.md) | 说明要回答的业务问题，提供原始材料和已有标签。报告列出样本范围、统计分母、典型原声与局限。 | 可追溯的 HTML 报告 | [使用手册](guides/social-voc-analysis.html) · [演示](../demo.html#5) |
 
-## 安装 social-voc-analysis
+## 安装
 
-下载或克隆本仓库后，将 `skills/social-voc-analysis/` **整个目录**复制到 AI 宿主支持的技能目录。保留 `SKILL.md`、`agents/`、`references/`、`scripts/`、`assets/`、`tests/` 和 `release.json`；只复制 `SKILL.md` 会缺少参考材料和脚本。
+1. 选择需要的技能目录，完整复制，保留脚本、模板、参考资料和测试。四个目录分别是 `guaikei-collect`、`voc-taxonomy-builder`、`voc-excel-tagger` 和 `social-voc-analysis`。无需安装 `mcp` 和 `guides`。
+2. 例如，Codex 项目可使用 `<项目>/.agents/skills/<技能名>/SKILL.md`，个人范围可使用 `~/.agents/skills/<技能名>/SKILL.md`。已有同名版本时先备份，避免重复安装。其他客户端按各自的技能目录配置。
+3. 准备能读写工作文件、运行 Python 的客户端。建议 Python 3.11。建字典、打标需要本机浏览器和 openpyxl，可在实际使用的 Python 环境运行 `python -m pip install openpyxl`。脚本相对路径以对应技能目录为起点。
+4. 重新加载客户端，打开演示，复制所需步骤的指令并替换研究对象、数据文件和数量。先小范围验证输出，再处理完整数据。
+5. 在线采集、补采需要已授权的 GUAIKEI MCP。服务权限与额度单独管理，凭据只放在客户端配置中。本地分析无需连接社媒服务。使用外部模型时仍需遵守团队的数据处理要求。
 
-Codex 可以选择以下一种安装范围：
+## 如何交接
 
-| 范围 | 复制后的目录 |
-| --- | --- |
-| 当前用户的所有项目 | `~/.agents/skills/social-voc-analysis/` |
-| 指定项目 | `<项目目录>/.agents/skills/social-voc-analysis/` |
-
-Windows 中 `~` 对应当前用户目录。目录依据 [OpenAI 官方技能文档](https://learn.chatgpt.com/docs/build-skills)；其他 AI 宿主请使用其支持的技能目录。避免在多个位置重复安装同名技能。Codex 会自动发现技能变化，未显示时重启 Codex。
-
-## 环境与依赖
-
-- AI 宿主需要能够读取本地文件并保存分析产物。
-- 在线采集需要事先配置有效的 GUAIKEI MCP 连接，参考 [安装与配置指南](https://zt18211674869-droid.github.io/MediaCrawler/mcp/guaikei/)。技能包不包含服务账号、TOKEN 或调用额度；可获取的数据见 [MCP 说明](../docs/mcp/guaikei/README.md)。
-- 已有本地材料可以直接离线分析，无需调用 MCP。
-- 附带脚本使用 **Python 3.9 及以上**，只依赖标准库，无需安装第三方 Python 包。已在 Python 3.11.9 运行现有回归测试；未实际运行 Python 3.9。无 Python 时，按技能说明使用宿主现有的本地计算能力，不自动安装环境。
-
-## 开始使用
-
-当前仓库版本为 **2026.11.12.2**。报告按读者问题组织，引用保留条件并直接支撑相邻判断；改进建议说明对应问题与待核原因。原始材料、完整运行输出与项目内部参考文件保留在本地。
-
-安装后，在 AI 对话中明确调用技能，并说明研究目的、材料、范围和输出要求，例如：
-
-> 使用 $social-voc-analysis，离线分析我提供的用户反馈，识别主要使用场景和体验问题，附关键统计与可回查的原文证据。
-
-> 使用 $social-voc-analysis，通过已连接的 GUAIKEI MCP 研究小红书上关于某产品的用户反馈。采集 50 条笔记，分析主要观点和使用场景，并说明样本范围与缺口。
-
-问题、采集数量及预算按实际任务确定。技能中的 MCP 连接失败提示会引导用户联系仓库维护者或 MCP 服务提供方。
-
-## 运行附带脚本
-
-技能里的 `python scripts/...` 命令以 **`social-voc-analysis/` 技能根目录**为工作目录。从仓库根目录执行回归检查时：
-
-```sh
-cd skills/social-voc-analysis
-python -B -m unittest discover -s tests -p "test_*.py"
-```
-
-运行分析工具时，也可以使用脚本的绝对路径，并明确指定本轮数据目录。不要将示例路径直接当成实际输入；各工具的用途、参数及产物见 [技能入口](social-voc-analysis/SKILL.md)。
-
-技能专用脚本随技能一起维护。独立执行的通用分析脚本放在 [scripts/](../scripts/README.md)，案例通过链接引用技能。
+采集后保留原表和来源。建字典后记录版本，将原表和字典一起交给打标技能。生成报告时附上研究问题、原表、可用的标签结果及统计口径，抽查原文和分母。各步可按需独立执行。

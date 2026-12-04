@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GUAIKEI 社媒数据接入 · Media Core</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d40;background:#fff;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}main{width:min(90%,850px);margin:auto;padding:28px 0 56px}nav,footer{display:flex;gap:1em;flex-wrap:wrap;justify-content:space-between;font-size:.94rem}a{color:#006b61;text-underline-offset:.22em}header{margin:30px 0;border-top:1px solid #cfdeda;padding-top:32px}small{color:#006b61;font-weight:700;letter-spacing:.14em}h1{font-size:clamp(28px,5vw,42px);line-height:1.3;margin:.3em 0}h2{font-size:1.35rem;margin:2em 0 .6em}p{margin:.65em 0}header p{font-size:1.07rem;color:#43586a}.action{display:inline-block;background:#006b61;color:white;padding:.55em 1.15em;border-radius:7px;text-decoration:none;margin-top:.6em}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #dce7e5;padding:.65em;vertical-align:top}th{white-space:nowrap}thead{background:#eff6f4}ol{padding-left:1.4em}li{margin:.6em 0}blockquote{margin:1em 0;padding:1em 1.25em;background:#eff7f5;border-left:4px solid #087a70}footer{margin-top:40px;border-top:1px solid #cfdeda;padding-top:20px}
+</style>
+</head>
+<body><main>
+<nav aria-label="项目导航"><a href="../../../index.html">← Media Core 首页</a><a href="index.html#connection-test">已配置，直接测试连接</a></nav>
+<header><small>MEDIA CORE　/　数据接入</small>
+<h1>用 GUAIKEI 查询公开帖子和评论</h1>
+<p>想知道用户怎么评价手机夜拍？接通 GUAIKEI 后，你可以在 AI 客户端里直接提问，先看几条帖子，再决定用哪些关键词、要不要收集评论。MCP 是客户端调用这些查询工具的连接方式。</p>
+<a class="action" href="index.html">选择客户端，查看图文配置 →</a></header>
+<h2>可以查到哪些材料？</h2>
+<table><thead><tr><th scope="col">平台</th><th scope="col">常用查询</th></tr></thead><tbody>
+<tr><th scope="row">小红书</th><td>按关键词搜笔记，查看正文、评论、点赞与收藏等互动数据，也能查看博主发布的笔记。</td></tr>
+<tr><th scope="row">抖音</th><td>搜索作品，查看详情、评论、互动量、作者主页和已发布作品。</td></tr>
+<tr><th scope="row">快手</th><td>搜索视频，查看评论、作者作品和主页互动数据。</td></tr>
+<tr><th scope="row">TikTok</th><td>搜索视频，查看评论及作者已发布的作品。</td></tr>
+</tbody></table>
+<p>平台可用工具、返回字段和条数取决于当时的服务与账号权限。检索结果只覆盖本次取得的样本。</p>
+<h2>第一次使用，先核对三条结果</h2>
+<ol><li><strong>准备授权。</strong>本项目使用团队向 GUAIKEI 采购的服务。请向管理员或服务方确认权限和额度。分发包不含授权。仅在本机配置凭据，分享截图前遮住凭据。</li>
+<li><strong>确认连接。</strong>按<a href="index.html#installation">客户端指南</a>保存配置，刷新连接。请 AI 列出可用的 GUAIKEI 工具，确认能看到目标平台的搜索工具。</li>
+<li><strong>做一次小查询。</strong>把下面这段话发给 AI，检查返回条数，打开一条来源核对标题和日期。若失败，按<a href="index.html#connection-test">连接测试</a>检查服务是否启用、授权是否有效。</li></ol>
+<blockquote>请使用 GUAIKEI 搜索小红书上与“手机夜拍”有关的 3 条笔记，列出标题、发布日期、原文片段和工具返回的来源链接。缺失字段留空，说明实际取得了几条。</blockquote>
+<h2>什么时候继续用 Skill？</h2>
+<p><strong>只查几条。</strong>直接使用 MCP 即可。要追问某条内容时，让 AI 继续取这条帖子的评论，保留原帖与评论的对应关系。</p>
+<p><strong>要交付 Excel。</strong>用<a href="../../guides/guaikei-collect.html">批量采集 Skill</a>设定关键词、时间范围和数量，按需收集评论、回复和作者资料。该 Skill 的采集范围为小红书和抖音。</p>
+<p><strong>手头已有数据。</strong>可以跳过接入，直接<a href="../../guides/voc-taxonomy-builder.html">建立标签字典</a>、<a href="../../guides/voc-excel-tagger.html">按已有字典打标</a>或<a href="../../guides/social-voc-analysis.html">分析本地材料并撰写报告</a>。</p>
+<footer><a href="../../../index.html">← 返回完整流程</a><a href="../../guides/guaikei-collect.html">下一步 · 批量采集 →</a></footer>
+</main></body></html>

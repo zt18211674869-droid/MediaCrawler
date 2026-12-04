@@ -1,0 +1,4 @@
+interface:
+  display_name: "Excel 逐条打标签"
+  short_description: "打开弹窗选择标签字典和数据，确认字段后逐条判断并回填标签与证据"
+  default_prompt: "用 $voc-excel-tagger 给我的 Excel 打标签。先弹窗让我选择标签体系和待处理数据，再核对分析字段。"

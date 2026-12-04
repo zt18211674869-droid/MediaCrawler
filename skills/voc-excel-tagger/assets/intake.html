@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逐条打标</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 15px/1.6 Inter, "Microsoft YaHei UI", sans-serif;
+    color: #1a2639;
+    background: #edf1f7;
+    --accent: #244ec7;
+    --hover: #193da8;
+    --line: #dce3ee;
+    --surface: #f6f8fc;
+    --muted: #526277;
+    --gutter: 32px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; }
+  h1,h2,h3,h4,p { margin: 0; }
+  h1 { font-size: 25px; line-height: 1.35; letter-spacing: -.02em; padding-right: 42px; }
+  h1:focus, h2:focus, #done:focus { outline: none; }
+  h2,h3,h4 { font-size: 15px; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  dialog {
+    padding: 0;
+    margin: auto;
+    width: min(1000px, calc(100% - 64px));
+    max-width: none;
+    max-height: calc(100dvh - 64px);
+    border: 1px solid #d7dfec;
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    box-shadow: 0 18px 64px #101b3038;
+    overflow: hidden;
+  }
+  dialog::backdrop { background: #26354b66; }
+  .modal { min-height: min(560px, calc(100dvh - 66px)); max-height: calc(100dvh - 66px); display: flex; flex-direction: column; }
+  header { position: relative; padding: 24px var(--gutter) 0; }
+  button { min-height: 38px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; cursor: pointer; font: inherit; }
+  button:hover { background: var(--surface); border-color: #b8c5d9; }
+  button:disabled { color: #68788e; background: #f0f3f8; border-color: var(--line); cursor: default; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #426de3; outline-offset: 2px; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .primary:hover:not(:disabled) { background: var(--hover); border-color: var(--hover); }
+  .close { position: absolute; top: 20px; right: var(--gutter); width: 38px; padding: 0; border-color: transparent; font-size: 25px; line-height: 1; color: var(--muted); }
+  .close:hover { border-color: transparent; }
+  .small { min-height: 33px; padding: 4px 10px; font-size: 13px; }
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 20px 0 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    list-style: none;
+  }
+  .steps li { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 4px 8px; border-radius: 5px; color: var(--muted); font-weight: 600; }
+  .steps li[aria-current] { background: var(--accent); color: white; }
+  .number { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid currentColor; border-radius: 50%; font-size: 12px; }
+  .content { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; padding: 16px var(--gutter) 26px; }
+  .form-row { display: grid; grid-template-columns: 132px minmax(0,1fr); align-items: start; gap: 14px 22px; padding: 14px 0; }
+  .form-row + .form-row { border-top: 1px solid #edf1f6; }
+  .row-label { padding-top: 5px; }
+  .file-list { display: grid; gap: 6px; margin-top: 8px; }
+  .file {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  .file:has(input:checked) { border-color: #c1cdee; background: #f7f9ff; }
+  .file:has(input:disabled) { background: var(--surface); }
+  input[type=checkbox], input[type=radio] { flex: none; width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--accent); }
+  .file strong,.detail { display: block; }
+  .detail,.hint,.empty { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .empty { padding: 9px 12px; border: 1px dashed #c9d3e4; border-radius: 6px; background: var(--surface); }
+  .hint { margin-top: 5px; }
+  .scope-file { margin-top: 15px; }
+  .sheet { margin-top: 7px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; }
+  .sheet-toggle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; font-weight: 600; }
+  .sheet-toggle .detail { font-weight: 400; }
+  .column { display: grid; grid-template-columns: auto minmax(90px, .8fr) minmax(0,1.2fr); align-items: start; gap: 8px; padding: 7px 9px; border-top: 1px solid #eaf0f6; margin-top: 3px; font-size: 14px; }
+  .column:has(input:checked) { background: #f3f6ff; border-radius: 4px; }
+  .column strong, .sample { white-space: pre-line; overflow-wrap: anywhere; }
+  .sample { font-size: 13px; color: var(--muted); }
+  summary { width: fit-content; cursor: pointer; color: var(--accent); font-size: 13px; padding: 5px 0; }
+  footer { flex: none; padding: 14px var(--gutter) 17px; background: white; border-top: 1px solid var(--line); }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .actions button { min-width: 95px; }
+  #error { color: #a72736; font-size: 14px; text-align: center; margin-bottom: 8px; overflow-wrap: anywhere; }
+  #error:empty { display: none; }
+  #done { display: grid; flex: 1; align-content: center; justify-items: center; gap: 10px; padding: 28px var(--gutter); text-align: center; }
+  #done h2 { font-size: 23px; }
+  #done p,#closed-status { color: var(--muted); }
+  #closed-status { padding: 25px; text-align: center; }
+  @media (max-width: 650px) {
+    :root { --gutter: 16px; }
+    dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
+    .modal { min-height: min(520px, calc(100dvh - 22px)); max-height: calc(100dvh - 22px); }
+    header { padding-top: 16px; }
+    h1 { font-size: 22px; }
+    .close { top: 11px; }
+    .steps { margin-top: 13px; }
+    .form-row { grid-template-columns: minmax(0,1fr); gap: 5px; padding: 10px 0; }
+    .row-label { padding: 0; }
+    .column { grid-template-columns: auto minmax(0,1fr); }
+    .sample { grid-column: 2; }
+    .actions button { min-width: 75px; }
+    footer { padding-block: 10px; }
+  }
+</style>
+</head>
+<body>
+<p id="closed-status" hidden>本轮资料选择已结束。</p>
+<dialog id="tagger-dialog" aria-labelledby="title">
+  <div class="modal">
+    <header>
+      <h1 id="title" tabindex="-1">逐条打标</h1>
+      <button id="close" class="close" type="button" aria-label="关闭弹窗">×</button>
+      <ol id="steps" class="steps" aria-label="打标步骤">
+        <li id="step-source" aria-current="step"><span class="number" aria-hidden="true">1</span>选择资料</li>
+        <li id="step-scope"><span class="number" aria-hidden="true">2</span>确认与打标</li>
+      </ol>
+    </header>
+    <div id="content" class="content" aria-busy="true">
+      <section id="source-page" aria-label="选择资料">
+        <section class="form-row" aria-labelledby="taxonomy-heading">
+          <h2 id="taxonomy-heading" class="row-label" tabindex="-1">标签字典</h2>
+          <div>
+            <button id="add-taxonomy" class="small" type="button" disabled>添加字典 Excel</button>
+            <input id="taxonomy-file" type="file" accept=".xlsx" hidden>
+            <div id="taxonomy-list" class="file-list"><p class="empty">正在读取候选文件…</p></div>
+          </div>
+        </section>
+        <section class="form-row" aria-labelledby="data-heading">
+          <h2 id="data-heading" class="row-label">待打标数据</h2>
+          <div>
+            <button id="add-data" class="small" type="button" disabled>添加数据 Excel</button>
+            <input id="data-files" type="file" accept=".xlsx" multiple hidden>
+            <div id="data-list" class="file-list"><p class="empty">正在读取候选文件…</p></div>
+            <p id="upload-status" class="hint" role="status"></p>
+          </div>
+        </section>
+      </section>
+      <section id="scope-page" aria-label="确认与打标" hidden>
+        <section class="form-row" aria-labelledby="chosen-heading">
+          <h2 id="chosen-heading" class="row-label" tabindex="-1">本次标签字典</h2>
+          <div id="chosen-taxonomy"></div>
+        </section>
+        <section class="form-row" aria-labelledby="scope-heading">
+          <h2 id="scope-heading" class="row-label">工作表与原文</h2>
+          <div>
+            <p class="hint">核对样本，勾选要逐条打标的工作表和原文列。</p>
+            <div id="scope"></div>
+            <p id="scope-issue" class="hint" aria-live="polite" hidden></p>
+          </div>
+        </section>
+      </section>
+    </div>
+    <footer id="footer">
+      <p id="error" role="alert"></p>
+      <div class="actions">
+        <button id="cancel" type="button">取消</button>
+        <button id="retry" type="button" hidden>重新连接</button>
+        <button id="back" type="button" hidden>上一步</button>
+        <button id="next" class="primary" type="button" disabled>下一步</button>
+        <button id="submit" class="primary" type="button" disabled hidden>开始打标</button>
+      </div>
+    </footer>
+    <section id="done" tabindex="-1" hidden>
+      <h2 id="done-title"></h2>
+      <p id="done-text"></p>
+      <button id="dismiss" type="button">关闭</button>
+    </section>
+  </div>
+</dialog>
+<script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const dialog = byId("tagger-dialog");
+  const entries = new Map();
+  const files = new Set();
+  const mappings = new Map();
+  const draftKey = "voc-excel-tagger" + location.pathname;
+  const kinds = {post:"帖子", comment:"评论与回复", text:"文本记录"};
+  let dictionary = "";
+  let presentation = "";
+  let step = 1;
+  let busy = false;
+  let finished = false;
+
+  function node(tag, text, className) {
+    const item = document.createElement(tag);
+    if (text) item.textContent = text;
+    if (className) item.className = className;
+    return item;
+  }
+
+  function tableChoice(entry, table) {
+    const state = mappings.get(entry.id);
+    if (!state.has(table.id)) {
+      state.set(table.id, {
+        included:table.columns.some(column => column.selectable),
+        columns:new Set(table.columns.filter(column => column.selectable && column.suggested).map(column => column.id))
+      });
+    }
+    return state.get(table.id);
+  }
+
+  function register(entry, pick = false) {
+    entries.set(entry.id, entry);
+    if (entry.role === "data" && !mappings.has(entry.id)) mappings.set(entry.id, new Map());
+    if (!entry.usable || !pick) return;
+    if (entry.role === "taxonomy") dictionary = entry.id;
+    else files.add(entry.id);
+  }
+
+  function sourceList(role, target) {
+    target.replaceChildren();
+    const choices = [...entries.values()].filter(entry => entry.role === role);
+    if (!choices.length) {
+      target.append(node("p", role === "taxonomy" ? "请选择一份标签字典。" : "请选择一份或多份数据 Excel。", "empty"));
+    }
+    for (const entry of choices) {
+      const row = node("label", "", "file");
+      const input = node("input");
+      input.type = role === "taxonomy" ? "radio" : "checkbox";
+      input.name = role;
+      input.value = entry.id;
+      input.disabled = !entry.usable;
+      input.checked = role === "taxonomy" ? entry.id === dictionary : files.has(entry.id);
+      input.addEventListener("change", () => {
+        if (role === "taxonomy") dictionary = entry.id;
+        else if (input.checked) files.add(entry.id);
+        else files.delete(entry.id);
+        change();
+      });
+      const description = role === "taxonomy" ? entry.leaf_count + " 个三级标签"
+        : entry.tables?.filter(table => table.columns.some(column => column.selectable)).map(table => table.id).join("、");
+      const label = node("span");
+      label.append(node("strong", entry.name), node("span", entry.usable ? description : entry.error, "detail"));
+      row.append(input, label);
+      target.append(row);
+    }
+  }
+
+  function columnControl(column, choice, duplicatedName) {
+    const row = node("label", "", "column");
+    const input = node("input");
+    input.type = "checkbox";
+    input.dataset.columnId = column.id;
+    input.checked = choice.columns.has(column.id);
+    input.disabled = !column.selectable;
+    input.addEventListener("change", () => {
+      if (input.checked) choice.columns.add(column.id);
+      else choice.columns.delete(column.id);
+      change();
+    });
+    const label = column.label + (duplicatedName ? "（第 " + column.id + " 列）" : "");
+    row.append(input, node("strong", label), node("span", column.samples.slice(0,2).join("　／　"), "sample"));
+    return row;
+  }
+
+  function tableControl(entry, table) {
+    const choice = tableChoice(entry, table);
+    const panel = node("div", "", "sheet");
+    panel.dataset.tableId = table.id;
+    const row = node("label", "", "sheet-toggle");
+    const input = node("input");
+    input.type = "checkbox";
+    input.checked = choice.included;
+    input.disabled = !table.columns.some(column => column.selectable);
+    row.append(input, node("span", table.id), node("span", kinds[table.kind] || "文本记录", "detail"));
+    panel.append(row);
+    const columns = node("div");
+    columns.hidden = !choice.included;
+    input.addEventListener("change", () => {
+      choice.included = input.checked;
+      columns.hidden = !choice.included;
+      change();
+    });
+    const rank = column => choice.columns.has(column.id) ? 0 : column.selectable ? 1 : 2;
+    const ordered = [...table.columns].sort((a,b) => rank(a) - rank(b));
+    const visible = ordered.length > 6 ? 4 : ordered.length;
+    const labelCounts = new Map();
+    for (const column of ordered) labelCounts.set(column.label,(labelCounts.get(column.label) || 0) + 1);
+    for (const column of ordered.slice(0,visible)) columns.append(columnControl(column,choice,labelCounts.get(column.label) > 1));
+    if (ordered.length > visible) {
+      const details = node("details");
+      details.append(node("summary","查看其余 " + (ordered.length - visible) + " 列及样本"));
+      for (const column of ordered.slice(visible)) details.append(columnControl(column,choice,labelCounts.get(column.label) > 1));
+      columns.append(details);
+    }
+    panel.append(columns);
+    return panel;
+  }
+
+  function renderScope() {
+    const tag = entries.get(dictionary);
+    byId("chosen-taxonomy").replaceChildren(node("strong", tag.name),
+      node("p", tag.title + " · " + tag.leaf_count + " 个三级标签", "detail"));
+    const scope = byId("scope");
+    scope.replaceChildren();
+    for (const id of files) {
+      const source = entries.get(id);
+      const group = node("section", "", "scope-file");
+      group.dataset.sourceId = id;
+      group.append(node("h3", source.name));
+      for (const table of source.tables) group.append(tableControl(source, table));
+      scope.append(group);
+    }
+  }
+
+  function selection() {
+    return [...files].map(id => ({
+      id,
+      tables:entries.get(id).tables.filter(table => tableChoice(entries.get(id), table).included)
+        .map(table => ({sheet:table.id, column_ids:[...tableChoice(entries.get(id), table).columns]}))
+    }));
+  }
+
+  function change() {
+    byId("error").textContent = "";
+    sync();
+  }
+
+  function sync() {
+    const ready = presentation && !busy;
+    const sources = selection();
+    const incomplete = sources.find(source => !source.tables.length || source.tables.some(table => !table.column_ids.length));
+    const issue = byId("scope-issue");
+    issue.hidden = !incomplete;
+    if (incomplete) {
+      const missingColumn = incomplete.tables.find(table => !table.column_ids.length);
+      issue.textContent = missingColumn
+        ? "请选择「" + missingColumn.sheet + "」中要打标的原文列。"
+        : "请为「" + entries.get(incomplete.id).name + "」勾选工作表，或返回上一步取消勾选该文件。";
+    } else issue.textContent = "";
+    const valid = dictionary && sources.length > 0 && !incomplete;
+    byId("next").disabled = !ready || !dictionary || !files.size;
+    byId("submit").disabled = !ready || step !== 2 || !valid;
+    byId("add-taxonomy").disabled = !ready;
+    byId("add-data").disabled = !ready;
+    byId("back").disabled = busy;
+    byId("cancel").disabled = busy;
+    byId("close").disabled = busy;
+    byId("content").setAttribute("aria-busy",String(!ready));
+  }
+
+  function show(number, setFocus = true) {
+    step = number;
+    const first = step === 1;
+    if (!first) renderScope();
+    byId("source-page").hidden = !first;
+    byId("scope-page").hidden = first;
+    byId("next").hidden = !first;
+    byId("back").hidden = first;
+    byId("submit").hidden = first;
+    byId("step-source").toggleAttribute("aria-current",first);
+    byId("step-scope").toggleAttribute("aria-current",!first);
+    (first ? byId("step-source") : byId("step-scope")).setAttribute("aria-current","step");
+    byId("content").scrollTop = 0;
+    if (setFocus) (first ? byId("taxonomy-heading") : byId("chosen-heading")).focus({preventScroll:true});
+    change();
+  }
+
+  async function api(endpoint, request) {
+    const response = await fetch(endpoint, request);
+    let value;
+    try { value = await response.json(); }
+    catch { throw new Error("本地服务没有返回结果，请重新连接。"); }
+    if (!response.ok) throw new Error(value.error || "本次操作未完成。");
+    return value;
+  }
+
+  function post(content) {
+    return {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(content)};
+  }
+
+  function report(error) {
+    byId("error").textContent = error instanceof TypeError ? "无法连接本机打标服务，请回到原对话检查任务状态。" : error.message;
+  }
+
+  async function start() {
+    if (finished || !dialog.matches(":modal") || document.visibilityState !== "visible") return;
+    byId("retry").hidden = true;
+    try {
+      const state = await api("state");
+      const presented = await api("present",post({}));
+      presentation = presented.presentation_id;
+      const draft = readDraft();
+      entries.clear();
+      files.clear();
+      mappings.clear();
+      for (const entry of state.entries) register(entry,entry.role === "data");
+      const tags = state.entries.filter(entry => entry.role === "taxonomy" && entry.usable);
+      dictionary = tags.length === 1 ? tags[0].id : "";
+      if (draft) restore(draft);
+      renderFiles();
+      show(draft?.step === 2 && dictionary && files.size ? 2 : 1,false);
+    } catch (error) {
+      report(error);
+      byId("retry").hidden = false;
+    }
+    sync();
+  }
+
+  function renderFiles() {
+    sourceList("taxonomy",byId("taxonomy-list"));
+    sourceList("data",byId("data-list"));
+  }
+
+  async function upload(role, input) {
+    busy = true;
+    sync();
+    const status = byId("upload-status");
+    const failures = [];
+    for (const file of input.files) {
+      status.textContent = "正在读取 " + file.name + "…";
+      try {
+        const params = new URLSearchParams({role, name:file.name});
+        const result = await api("file?" + params, {
+          method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file
+        });
+        register(result.entry,true);
+        renderFiles();
+      } catch (error) {
+        failures.push(file.name + "（" + error.message + "）");
+      }
+    }
+    busy = false;
+    input.value = "";
+    status.textContent = failures.join("、");
+    sync();
+  }
+
+  function finish(cancelled) {
+    finished = true;
+    clearDraft();
+    byId("steps").hidden = true;
+    byId("content").hidden = true;
+    byId("footer").hidden = true;
+    byId("done-title").textContent = cancelled ? "已取消打标" : "已确认打标范围";
+    byId("done-text").textContent = cancelled ? "可以关闭此窗口，回到原对话。" : "AI 将按所选字典逐条打标。回到原对话查看进度和结果 Excel。";
+    byId("done").hidden = false;
+    byId("done").focus();
+  }
+
+  async function send(endpoint, payload) {
+    busy = true;
+    change();
+    try {
+      const result = await api(endpoint, post(payload));
+      if (result.ok !== true) throw new Error("本机服务未确认本次操作，请重试。");
+      finish(endpoint === "cancel");
+    } catch (error) {
+      report(error);
+    } finally {
+      busy = false;
+      sync();
+    }
+  }
+
+  function dismiss() {
+    dialog.close();
+    byId("closed-status").hidden = false;
+  }
+
+  function cancel(event) {
+    event.preventDefault();
+    if (!event.isTrusted || busy) return;
+    if (finished) dismiss();
+    else send("cancel",{});
+  }
+
+  function clearDraft() {
+    try { sessionStorage.removeItem(draftKey); } catch {}
+  }
+
+  function readDraft() {
+    try { return JSON.parse(sessionStorage.getItem(draftKey)); } catch { return null; }
+  }
+
+  function restore(draft) {
+    dictionary = entries.get(draft.dictionary)?.usable ? draft.dictionary : "";
+    files.clear();
+    for (const id of draft.files) {
+      if (entries.get(id)?.usable) files.add(id);
+    }
+    for (const [id, tables] of draft.mappings) {
+      const entry = entries.get(id);
+      if (!entry?.usable || entry.role !== "data") continue;
+      const stored = new Map(tables);
+      for (const table of entry.tables) {
+        const previous = stored.get(table.id);
+        if (!previous) continue;
+        const choice = tableChoice(entry,table);
+        choice.included = table.columns.some(column => column.selectable) && previous.included;
+        choice.columns = new Set(table.columns.filter(column => column.selectable && previous.columns.includes(column.id)).map(column => column.id));
+      }
+    }
+  }
+
+  window.addEventListener("pagehide",() => {
+    if (finished || !presentation) return;
+    const saved = [...mappings].map(([id,tables]) => [
+      id,[...tables].map(([name,entry]) => [name,{included:entry.included, columns:[...entry.columns]}])
+    ]);
+    try { sessionStorage.setItem(draftKey,JSON.stringify({dictionary, step, files:[...files], mappings:saved})); } catch {}
+  });
+  for (const [role, buttonId, inputId] of [["taxonomy","add-taxonomy","taxonomy-file"],["data","add-data","data-files"]]) {
+    const input = byId(inputId);
+    byId(buttonId).addEventListener("click",() => input.click());
+    input.addEventListener("change",() => upload(role,input));
+  }
+  byId("next").addEventListener("click",event => { if (event.isTrusted) show(2); });
+  byId("back").addEventListener("click",event => { if (event.isTrusted) show(1); });
+  byId("submit").addEventListener("click",event => {
+    if (!event.isTrusted || step !== 2 || !presentation || busy || !dialog.matches(":modal")) return;
+    send("submit",{presentation_id:presentation,taxonomy_id:dictionary,sources:selection()});
+  });
+  byId("retry").addEventListener("click",start);
+  byId("cancel").addEventListener("click",cancel);
+  byId("close").addEventListener("click",cancel);
+  byId("dismiss").addEventListener("click",dismiss);
+  dialog.addEventListener("cancel",cancel);
+  dialog.showModal();
+  byId("title").focus({preventScroll:true});
+  if (document.visibilityState === "visible") start();
+  else document.addEventListener("visibilitychange",start,{once:true});
+</script>
+</body>
+</html>

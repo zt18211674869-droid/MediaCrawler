@@ -12,7 +12,7 @@ python scripts/package_media_core.py "../Media Core.zip"
 
 ## 更新在线页面
 
-GitHub Pages 从 `main` 的 `docs/` 发布。修改仓库根目录的首页、演示或 `skills/` 下的网页手册后，在仓库根目录生成对应的站点文件，并将源文件和生成文件一起提交。
+GitHub Pages 从 `main` 的 `docs/` 发布。首页源文件是 `docs/index.html`，仓库根目录的 `index.html` 由脚本生成，其链接会从 GitHub 文件预览打开实际站点。修改首页、仓库根目录的演示或 `skills/` 下的网页手册后，在仓库根目录运行以下命令，并提交源文件和生成文件。
 
 ```sh
 python scripts/sync_media_core_pages.py

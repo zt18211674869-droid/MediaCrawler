@@ -9,7 +9,7 @@ SITE = "https://zt18211674869-droid.github.io/MediaCrawler/"
 
 
 def build(target):
-    files = ["index.html", "demo.html"]
+    files = ["demo.html"]
     for name in (*SKILLS, "guides", "mcp"):
         folder = ROOT / "skills" / name
         entry = folder / ("SKILL.md" if name in SKILLS else
@@ -33,9 +33,10 @@ def build(target):
     with ZipFile(target, "x", ZIP_DEFLATED) as archive:
         archive.writestr("Media Core/README.md", readme)
         archive.writestr("Media Core/skills/README.md", skills_readme)
+        archive.write(ROOT / "docs/index.html", "Media Core/index.html")
         for name in files:
             archive.write(ROOT / name, "Media Core/" + name)
-    print(target, len(files) + 2, "files")
+    print(target, len(files) + 3, "files")
 
 
 if __name__ == "__main__":

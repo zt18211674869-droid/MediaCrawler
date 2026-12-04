@@ -1,8 +1,5 @@
-# 文档导航
+# Media Core 文档导航
 
-这里存放面向使用者的安装、配置和操作说明。
+[项目首页](../index.html) · [五步演示](../demo.html) · [四个技能的安装与手册](../skills/README.md)
 
-- [MCP 指南](mcp/README.md)
-- [GUAIKEI 社媒 MCP](https://zt18211674869-droid.github.io/MediaCrawler/mcp/guaikei/)
-
-完整技能包放在 [skills/](../skills/README.md)，实际使用案例放在 [examples/](../examples/README.md)。
+新版 [MCP 能力说明](../skills/mcp/guaikei/overview.html)和[配置图解](../skills/mcp/guaikei/index.html)随技能分发。原 [MCP 文档](mcp/README.md)继续保留。

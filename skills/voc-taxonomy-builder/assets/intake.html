@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>构建标签体系</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.55 Inter,"Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+      color: #1a2639;
+      background: #edf1f7;
+      --accent: #244ec7;
+      --accent-hover: #193da8;
+      --text: #1a2639;
+      --muted: #57657a;
+      --line: #dce3ee;
+      --surface: #f6f8fc;
+      --tint: #edf2ff;
+      --focus: #426de3;
+      --gutter: 34px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; }
+    h1,h2,h3,p { margin: 0; }
+    h1 { font-size: 25px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
+    [hidden] { display: none !important; }
+    dialog {
+      width: min(1000px, calc(100% - 72px)); max-width: none;
+      max-height: calc(100dvh - 72px); margin: auto; padding: 0;
+      border: 1px solid #d7dfec; border-radius: 14px; background: #fff; color: var(--text);
+      box-shadow: 0 18px 64px #101b3038; overflow: hidden;
+    }
+    dialog::backdrop { background: #26354b66; }
+    .modal { display: flex; flex-direction: column; max-height: calc(100dvh - 74px); min-height: min(565px, calc(100dvh - 74px)); }
+    .modal-header { position: relative; padding: 24px var(--gutter) 0; }
+    .modal-header h1 { padding-right: 44px; }
+    #dialog-title:focus,#mode-title:focus { outline: none; }
+    button,textarea,input { font: inherit; color: inherit; }
+    button {
+      cursor: pointer; border: 1px solid var(--line); border-radius: 6px;
+      background: #fff; min-height: 36px; padding: 6px 15px; white-space: normal;
+    }
+    button:hover { background: var(--surface); border-color: #b8c5d9; }
+    button:disabled { cursor: default; color: #68788e; background: #f1f4f9; border-color: var(--line); }
+    button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus); outline-offset: 2px;
+    }
+    .close { position: absolute; top: 20px; right: var(--gutter); width: 38px; padding: 0; border-color: transparent; font-size: 25px; line-height: 1; color: var(--muted); }
+    .close:hover { background: var(--surface); border-color: transparent; color: var(--text); }
+    .close:disabled { background: transparent; border-color: transparent; opacity: .5; }
+    .steps {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 21px 0 0; padding: 4px;
+      list-style: none; border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+    }
+    .steps li { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 4px 12px; color: var(--muted); border-radius: 5px; font-weight: 600; }
+    .steps li[aria-current="step"] { color: #fff; background: var(--accent); }
+    .step-number { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid currentColor; border-radius: 50%; font-size: 12px; font-weight: 600; }
+    form { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+    fieldset { border: 0; min-width: 0; padding: 0; margin: 0; }
+    .form-scroll { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+    .step { padding: 24px var(--gutter) 30px; }
+    .form-row { display: grid; grid-template-columns: 130px minmax(0,1fr); column-gap: 26px; padding: 16px 0; }
+    .form-row:first-child { padding-top: 5px; }
+    .form-row + .form-row { border-top: 1px solid #edf1f6; }
+    .row-label { font-size: 14px; font-weight: 600; padding-top: 5px; }
+    .row-content { min-width: 0; }
+    .line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; }
+    .small { font-size: 13px; min-height: 32px; padding: 4px 11px; }
+    .notice { margin-top: 6px; color: #924518; font-size: 13px; white-space: pre-line; }
+    .hint,.detail,.example { font-size: 13px; color: var(--muted); }
+    .hint { margin-top: 6px; }
+    .source-tools { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+    .source-list { display: grid; gap: 6px; margin-top: 10px; }
+    .source {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 12px; background: #fff;
+      border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere;
+    }
+    .source:has(input:checked) { border-color: #c1cdee; background: #f7f9ff; }
+    .source:has(input:disabled) { background: #f8f9fb; }
+    .source input { margin: 4px 0 0; }
+    .source strong,.detail { display: block; }
+    .source strong { font-size: 14px; font-weight: 600; }
+    input[type=checkbox],input[type=radio] { accent-color: var(--accent); flex: none; width: 16px; height: 16px; }
+    .empty { padding: 12px; border: 1px dashed #c9d3e4; border-radius: 6px; color: var(--muted); background: var(--surface); font-size: 13px; }
+    summary, .link { cursor: pointer; color: var(--accent); font-size: 13px; }
+    summary { width: fit-content; padding: 5px 0; }
+    .link { min-height: 28px; border: 0; background: transparent; padding: 3px 0; }
+    .link:hover { text-decoration: underline; background: transparent; }
+    #paste-box { margin-top: 8px; }
+    .mode-options,.axes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; }
+    .mode,.axes label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; min-height: 33px; }
+    .mode input,.axes input { margin: 0; }
+    .scope-file { margin-top: 14px; min-width: 0; overflow-wrap: anywhere; }
+    .scope-file h3 { font-size: 14px; font-weight: 600; margin: 0 0 7px; }
+    .sheet { border: 1px solid var(--line); border-radius: 6px; padding: 11px 13px; margin: 7px 0; }
+    .sheet-name { font-weight: 650; display: inline-flex; align-items: center; gap: 7px; }
+    .sheet-name input { margin: 0; }
+    .sheet-kind { margin-left: 8px; color: var(--muted); font-size: 12px; }
+    .column,.column-heading {
+      display: grid; grid-template-columns: minmax(76px, .65fr) 100px minmax(0, 1.35fr); align-items: center; gap: 6px;
+      padding: 4px 8px;
+    }
+    #scope-files.show-background :is(.column,.column-heading) {
+      grid-template-columns: minmax(76px, .65fr) 100px 70px minmax(0, 1.35fr);
+    }
+    #scope-files:not(.show-background) .background-choice { display: none; }
+    .column-heading { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .column-heading .choice-heading { text-align: center; }
+    .column { min-height: 34px; border-top: 1px solid #eaf0f6; }
+    .column:has([data-column-id]:checked) { background: #f3f6ff; }
+    .column:has([data-reference-id]:checked) { background: #f4f8f7; }
+    .column-choice { display: grid; place-items: center; min-height: 28px; cursor: pointer; }
+    .column-choice:has(:disabled) { cursor: default; }
+    .column-choice input { margin: 0; }
+    .col-name { display: block; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+    .col-sample { display: block; font-size: 12px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+    .sample-text { font-size: 13px; color: #3e4b60; }
+    .scope-tools { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+    #scope-message { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    #scope-message:empty { display: none; }
+    #scope-message.error,#error { color: #a72736; }
+    .example { background: var(--surface); border: 1px solid #e8edf5; border-radius: 6px; margin-top: 7px; padding: 8px 11px; }
+    .example-row { display: flex; flex-wrap: wrap; column-gap: 9px; align-items: baseline; }
+    .example-row button { flex: none; font-size: inherit; text-align: left; }
+    textarea { display: block; width: 100%; background: #fff; border: 1px solid #cbd5e6; border-radius: 6px; padding: 9px 11px; margin-top: 6px; resize: vertical; min-height: 65px; line-height: 1.5; }
+    textarea::placeholder { color: #64748a; }
+    .footer { flex: none; border-top: 1px solid var(--line); background: #fff; padding: 14px var(--gutter) 17px; }
+    .actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+    .actions button { min-width: 96px; min-height: 40px; }
+    .primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    #error { margin-bottom: 9px; font-size: 14px; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+    #error:empty { display: none; }
+    #done { flex: 1; display: grid; align-content: center; justify-items: center; text-align: center; gap: 8px; padding: 30px var(--gutter); }
+    #done h2 { font-size: 23px; }
+    #done p,#closed-status { color: var(--muted); }
+    #done button { margin-top: 10px; }
+    #closed-status { text-align: center; padding: 32px; }
+    @media (max-width: 650px) {
+      :root { --gutter: 18px; }
+      dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
+      .modal { max-height: calc(100dvh - 22px); min-height: min(530px, calc(100dvh - 22px)); }
+      .modal-header { padding-top: 17px; }
+      .close { top: 12px; }
+      h1 { font-size: 21px; }
+      .steps { margin-top: 14px; }
+      .step { padding-top: 18px; }
+      .form-row { grid-template-columns: minmax(0,1fr); gap: 5px; padding: 12px 0; }
+      .row-label { padding-top: 0; }
+      .column,.column-heading { grid-template-columns: minmax(0,1fr) 100px; }
+      #scope-files.show-background :is(.column,.column-heading) {
+        grid-template-columns: minmax(0,1fr) 90px 62px;
+      }
+      .column-heading span:last-child { display: none; }
+      .sample-text { grid-column: 1 / -1; padding-bottom: 4px; }
+      .actions button { min-width: 75px; }
+    }
+    @media (max-height: 460px) {
+      dialog { max-height: calc(100dvh - 20px); }
+      .modal { max-height: calc(100dvh - 22px); min-height: 0; }
+      .modal-header { padding-top: 13px; }
+      .steps { margin-top: 9px; }
+      .footer { padding-block: 8px; }
+    }
+  </style>
+</head>
+<body>
+<p id="closed-status" hidden>本轮已结束，可以回到原对话。</p>
+<dialog id="builder-dialog" aria-labelledby="dialog-title">
+<div class="modal">
+  <header class="modal-header">
+    <h1 id="dialog-title" tabindex="-1">构建标签体系</h1>
+    <button id="close" class="close" type="button" aria-label="关闭弹窗">×</button>
+    <ol class="steps" id="steps" aria-label="构建步骤">
+      <li id="step-source" aria-current="step"><span class="step-number" aria-hidden="true">1</span>选择资料</li>
+      <li id="step-build"><span class="step-number" aria-hidden="true">2</span>设置并构建</li>
+    </ol>
+  </header>
+  <form id="intake" novalidate>
+    <div id="form-scroll" class="form-scroll">
+    <fieldset id="settings" disabled>
+      <section id="source-page" class="step" aria-labelledby="step-source">
+        <div class="form-row">
+          <div id="mode-title" class="row-label" tabindex="-1">构建方式</div>
+          <div class="row-content" role="group" aria-labelledby="mode-title">
+            <div class="mode-options">
+              <label class="mode"><input type="radio" name="mode" value="data">基于数据生成</label>
+              <label class="mode"><input type="radio" name="mode" value="brief">按要求直接构建</label>
+            </div>
+            <p class="hint" id="mode-hint"></p>
+          </div>
+        </div>
+        <section class="form-row" aria-labelledby="source-title">
+          <h2 id="source-title" class="row-label">本轮数据源</h2>
+          <div class="row-content">
+            <div class="source-tools">
+              <button class="small" id="add" type="button">添加本机文件</button>
+              <span class="hint">XLSX、CSV、TSV、JSONL、TXT</span>
+            </div>
+            <input id="files" type="file" accept=".xlsx,.csv,.tsv,.jsonl,.txt" multiple hidden>
+            <div id="sources" class="source-list" aria-live="polite"><p class="empty">正在检查本轮资料…</p></div>
+            <p id="upload-status" class="notice" role="status"></p>
+            <details id="paste-box"><summary>粘贴待分析文字</summary>
+              <label class="hint" for="pasted">每行一条反馈、访谈原话或评测记录，可与勾选的文件一起分析。</label>
+              <textarea id="pasted" rows="3" placeholder="喊了好几秒，助手才响应。"></textarea>
+            </details>
+          </div>
+        </section>
+      </section>
+      <section id="build-page" class="step" aria-labelledby="step-build" hidden>
+        <section class="form-row">
+          <label class="row-label" for="requirements">研究要求</label>
+          <div class="row-content">
+            <div class="line">
+              <p id="requirements-hint" class="hint"></p>
+              <button class="link" id="fill-example" type="button">填入示例</button>
+            </div>
+            <textarea id="requirements" rows="2" aria-describedby="requirements-hint" placeholder="研究手机语音助手，重点关注响应速度、理解准确性和操作便利性。"></textarea>
+          </div>
+        </section>
+        <section id="sample-scope" class="form-row" aria-labelledby="sample-title" hidden>
+          <h2 id="sample-title" class="row-label">用多少条来生成</h2>
+          <div class="row-content" role="group" aria-labelledby="sample-title" aria-describedby="sample-hint">
+            <div class="mode-options">
+              <label class="mode"><input type="radio" name="sample-size" value="300" checked>300 条（默认）</label>
+              <label class="mode"><input type="radio" name="sample-size" value="500">500 条</label>
+              <label class="mode"><input type="radio" name="sample-size" value="all">全部数据</label>
+            </div>
+            <p id="sample-hint" class="hint"></p>
+          </div>
+        </section>
+        <section id="scope" class="form-row" aria-labelledby="scope-title" hidden>
+          <h2 class="row-label" id="scope-title" tabindex="-1">用哪些内容生成标签</h2>
+          <div class="row-content">
+            <div class="line">
+              <p class="hint" id="scope-hint">勾选要从中提炼标签的文字，比如评论正文或客户描述。</p>
+              <div class="scope-tools">
+                <button id="suggest-scope" class="link" type="button" hidden>按研究要求重新推荐</button>
+                <button id="background-toggle" class="link" type="button" aria-controls="scope-files"
+                        aria-expanded="false" hidden>补充背景（可选）</button>
+              </div>
+            </div>
+            <p id="background-hint" class="hint" hidden>型号、评分等信息可以帮助理解文字。这些信息只作背景。</p>
+            <p id="scope-message" role="status"></p>
+            <div id="scope-files"></div>
+            <div class="sheet" id="paste-scope" hidden>
+              <strong class="sheet-name">粘贴的文字</strong>
+              <div id="paste-sample" class="col-sample"></div>
+            </div>
+          </div>
+        </section>
+        <div class="form-row">
+          <div id="axis-title" class="row-label">一级标签划分</div>
+          <div class="row-content" role="group" aria-labelledby="axis-title">
+            <div class="axes">
+              <label><input type="radio" name="axis" value="auto" checked>由 AI 建议</label>
+              <label><input type="radio" name="axis" value="function">按产品功能</label>
+              <label><input type="radio" name="axis" value="experience">按体验维度</label>
+              <label><input type="radio" name="axis" value="custom">自定义</label>
+            </div>
+            <div class="example">
+              同一句“喊了好几秒，助手才响应”可按两种方式划分。
+              <div class="example-row"><button class="link" type="button" data-axis="function" aria-label="采用按产品功能划分的示例">按功能</button><span>语音助手 / 唤醒 / 唤醒响应时延</span></div>
+              <div class="example-row"><button class="link" type="button" data-axis="experience" aria-label="采用按体验维度划分的示例">按体验</button><span>响应效率 / 语音唤醒 / 唤醒响应时延</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </fieldset>
+    </div>
+    <footer class="footer">
+      <p id="error" role="alert"></p>
+      <div class="actions">
+        <button id="retry" type="button" hidden>重新读取</button>
+        <button id="cancel" type="button">取消</button>
+        <button id="next" class="primary" type="button" disabled>下一步</button>
+        <button id="back" type="button" hidden>上一步</button>
+        <button id="submit" class="primary" type="button" disabled hidden>开始构建</button>
+      </div>
+    </footer>
+  </form>
+  <section id="done" tabindex="-1" hidden>
+    <h2 id="done-title"></h2><p id="done-text"></p>
+    <button id="done-dismiss" type="button">关闭</button>
+  </section>
+</div>
+</dialog>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const form = byId("intake");
+const dialog = byId("builder-dialog");
+const sources = new Map();
+const selected = new Set();
+const draftKey = "voc-taxonomy-intake:" + location.pathname;
+let step = 1;
+let presentationId = "";
+let modeLocked = false;
+let loadingFiles = false;
+let sending = false;
+let ready = false;
+const selections = new Map();
+let suggesting = false;
+let showBackground = false;
+
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+function scopeStatus(text, className = "") {
+  byId("scope-message").className = className;
+  byId("scope-message").textContent = text;
+}
+function scopeChanged() {
+  scopeStatus("");
+  sync();
+}
+function selection(source, table) {
+  const tables = selections.get(source.id);
+  if (!tables.has(table.id)) {
+    tables.set(table.id, {
+      included:table.suggested_table !== false && table.columns.some(col => col.selectable),
+      column_ids:table.columns.filter(col => col.suggested && col.selectable).map(col => col.id),
+      reference_ids:[]
+    });
+  }
+  return tables.get(table.id);
+}
+function columnControl(col, config, duplicateLabel = false) {
+  const row = element("div", "column");
+  const name = duplicateLabel && /^\d+$/.test(col.id) ? col.label + "（第 " + col.id + " 列）" : col.label;
+  const caption = element("span", "col-name", name);
+  if (col.role) caption.title = col.role;
+  const analysis = element("input");
+  const reference = element("input");
+  analysis.dataset.columnId = col.id;
+  reference.dataset.referenceId = col.id;
+  const roleControl = (input, other, key, otherKey, role, enabled) => {
+    const label = element("label", "column-choice");
+    if (key === "reference_ids") label.classList.add("background-choice");
+    input.type = "checkbox";
+    input.setAttribute("aria-label", name + "，" + role);
+    input.checked = config[key].includes(col.id);
+    input.disabled = !enabled;
+    input.addEventListener("change", () => {
+      config[key] = config[key].filter(id => id !== col.id);
+      if (input.checked) {
+        config[key].push(col.id);
+        config[otherKey] = config[otherKey].filter(id => id !== col.id);
+        other.checked = false;
+      }
+      scopeChanged();
+    });
+    label.append(input);
+    return label;
+  };
+  const example = element("span", "col-sample sample-text", col.samples.slice(0,2).join("　／　") || "暂无样例");
+  row.append(caption, roleControl(analysis, reference, "column_ids", "reference_ids", "用来生成标签", col.selectable),
+    roleControl(reference, analysis, "reference_ids", "column_ids", "只作背景", col.samples.length > 0), example);
+  return row;
+}
+function tableControl(source, table) {
+  const config = selection(source, table);
+  const labels = new Set(), duplicateLabels = new Set();
+  for (const col of table.columns) {
+    if (labels.has(col.label)) duplicateLabels.add(col.label);
+    labels.add(col.label);
+  }
+  const control = col => columnControl(col,config,duplicateLabels.has(col.label));
+  const panel = element("div","sheet");
+  panel.dataset.tableId = table.id;
+  const title = element("label","sheet-name");
+  const included = element("input");
+  included.type = "checkbox";
+  included.checked = config.included;
+  included.disabled = !table.columns.some(col => col.selectable);
+  title.append(included,document.createTextNode(table.label));
+  const header = element("div");
+  header.append(title);
+  if (table.kind && table.kind !== "待判断" && table.kind !== table.label) {
+    const kind = element("span", "sheet-kind", table.kind);
+    if (table.reason) kind.title = table.reason;
+    header.append(kind);
+  }
+  if (included.disabled) {
+    const preview = element("details");
+    preview.append(element("summary","","查看字段样本（无可分析文字）"));
+    for (const col of table.columns.filter(col => col.samples.length)) {
+      preview.append(element("p", "col-sample", col.label + " · " + col.samples.slice(0,2).join("　／　")));
+    }
+    panel.append(header,preview);
+    return panel;
+  }
+  const body = element("div");
+  body.hidden = !config.included;
+  included.addEventListener("change", () => {
+    config.included = included.checked;
+    body.hidden = !config.included;
+    scopeChanged();
+  });
+  const heading = element("div", "column-heading");
+  heading.setAttribute("aria-hidden","true");
+  heading.append(element("span", "", "内容"),
+    element("span", "choice-heading", "用来生成标签"),
+    element("span", "choice-heading background-choice", "只作背景"),
+    element("span", "", "样例"));
+  body.append(heading);
+  const prioritized = table.columns.filter(col => {
+    if (showBackground && col.samples.length) return true;
+    return col.selectable && (col.role !== "背景信息" || col.suggested || config.column_ids.includes(col.id));
+  }).sort((a,b) => {
+    const rank = col => config.column_ids.includes(col.id) || (showBackground && config.reference_ids.includes(col.id)) ? 0 : col.suggested ? 1 : col.selectable ? 2 : 3;
+    return rank(a) - rank(b);
+  });
+  const selectedCount = config.column_ids.length + (showBackground ? config.reference_ids.length : 0);
+  const maxVisible = prioritized.length <= 5 ? prioritized.length : Math.max(4, selectedCount);
+  for (const col of prioritized.slice(0,maxVisible)) body.append(control(col));
+  if (prioritized.length > maxVisible) {
+    const more = element("details");
+    more.append(element("summary","","查看其他内容（" + (prioritized.length-maxVisible) + " 列）"));
+    more.open = Boolean(config.moreOpen);
+    more.addEventListener("toggle", () => { config.moreOpen = more.open; });
+    for (const col of prioritized.slice(maxVisible)) more.append(control(col));
+    body.append(more);
+  }
+  panel.append(header,body);
+  return panel;
+}
+function renderScope() {
+  const area = byId("scope-files");
+  area.classList.toggle("show-background", showBackground);
+  area.replaceChildren();
+  for (const id of selected) {
+    const source = sources.get(id);
+    const container = element("section","scope-file");
+    container.dataset.sourceId = id;
+    container.append(element("h3","",source.name));
+    for (const table of source.tables || []) container.append(tableControl(source,table));
+    area.append(container);
+  }
+}
+function scopePayload() {
+  const mappings = Object.create(null);
+  for (const id of selected) {
+    const source = sources.get(id);
+    const choices = [];
+    for (const table of source.tables || []) {
+      const cfg = selection(source,table);
+      if (!cfg.included) continue;
+      const location = source.name + " · " + table.label;
+      if (!cfg.column_ids.length) throw new Error("请至少勾选一列用来生成标签的文字（" + location + "）。");
+      choices.push({
+        table_id:table.id,
+        column_ids:table.columns.filter(col => cfg.column_ids.includes(col.id)).map(col => col.id),
+        reference_ids:table.columns.filter(col => cfg.reference_ids.includes(col.id)).map(col => col.id)
+      });
+    }
+    if (!choices.length) throw new Error("请为“" + source.name + "”选一张工作表，或在数据源中取消勾选此文件。");
+    mappings[id] = choices;
+  }
+  const pasted = byId("pasted").value.trim();
+  if (!selected.size && !pasted) throw new Error("请勾选一个文件或粘贴要分析的文字。");
+  return {source_ids:[...selected], mappings, pasted_text:pasted};
+}
+async function suggestScope(ids, requirements) {
+  const result = await api("suggest",jsonPost({source_ids:ids, requirements}));
+  if (!Array.isArray(result.sources)) throw new Error("没有收到本轮的范围建议。");
+  for (const source of result.sources) {
+    if (!ids.includes(source.id) || !sources.has(source.id)) continue;
+    const previous = selections.get(source.id);
+    sources.set(source.id,source);
+    selections.set(source.id,new Map());
+    for (const table of source.tables || []) {
+      const references = previous?.get(table.id)?.reference_ids || [];
+      if (!references.length) continue;
+      const config = selection(source,table);
+      config.reference_ids = table.columns.filter(col => col.samples.length && references.includes(col.id)).map(col => col.id);
+      config.column_ids = config.column_ids.filter(id => !config.reference_ids.includes(id));
+    }
+  }
+  renderScope();
+  scopeChanged();
+}
+async function resuggest() {
+  const requirements = byId("requirements").value.trim();
+  if (!requirements || !selected.size || suggesting) return;
+  suggesting = true;
+  sync();
+  try {
+    await suggestScope([...selected],requirements);
+    scopeStatus("已按研究要求更新建议。");
+  } catch (error) {
+    scopeStatus(describeError(error),"error");
+  } finally {
+    suggesting = false;
+    sync();
+  }
+}
+function updatePaste() {
+  const pasted = byId("pasted").value.trim();
+  byId("paste-scope").hidden = !pasted;
+  byId("paste-sample").textContent = pasted.slice(0,220);
+}
+
+function chosen(group) {
+  return form.querySelector('input[name="' + group + '"]:checked')?.value;
+}
+function choose(group, value) {
+  const radios = Array.from(form.querySelectorAll('input[name="' + group + '"]'));
+  const radio = radios.find(item => item.value === value);
+  if (radio) radio.checked = true;
+  return Boolean(radio);
+}
+function setStep(number, focus = true) {
+  step = number;
+  byId("source-page").hidden = step !== 1;
+  byId("build-page").hidden = step !== 2;
+  byId("next").hidden = step !== 1;
+  byId("back").hidden = step !== 2;
+  byId("submit").hidden = step !== 2;
+  byId("step-source").removeAttribute("aria-current");
+  byId("step-build").removeAttribute("aria-current");
+  byId(step === 1 ? "step-source" : "step-build").setAttribute("aria-current","step");
+  byId("form-scroll").scrollTop = 0;
+  byId("error").textContent = "";
+  sync();
+  if (focus) (step === 1 ? byId("mode-title") : byId("requirements")).focus({preventScroll:true});
+}
+function sync() {
+  const hasData = selected.size > 0 || Boolean(byId("pasted").value.trim());
+  if (!modeLocked) choose("mode", hasData ? "data" : "brief");
+  const dataMode = chosen("mode") === "data";
+  byId("mode-hint").textContent = dataMode
+    ? hasData ? "下一步选用来生成标签的内容。" : "请勾选数据源或粘贴反馈文字。"
+    : "根据研究要求起草字典，标记为待原声校准。";
+  const custom = chosen("axis") === "custom";
+  const requirements = byId("requirements");
+  requirements.setAttribute("aria-required", String(!dataMode || custom));
+  byId("requirements-hint").textContent = custom
+    ? "请说明一级标签的划分依据，也可以列出希望保留的一级标签。"
+    : dataMode ? "选填。留空时由 AI 根据材料建议研究范围。" : "请至少填写研究对象或具体任务，例如“给手机语音助手建立体验标签体系”。";
+  const busy = sending || suggesting || loadingFiles;
+  byId("settings").disabled = !ready || busy;
+  byId("scope").hidden = !dataMode;
+  byId("sample-scope").hidden = !dataMode;
+  const sampleSize = chosen("sample-size");
+  byId("sample-hint").textContent = sampleSize === "all"
+    ? "读取全部可用资料，分批生成标签体系。"
+    : "从所选资料中随机抽取最多 " + sampleSize + " 条。内容较长时会自动分批。";
+  const background = byId("background-toggle");
+  let backgroundCount = 0;
+  for (const id of selected) {
+    for (const config of selections.get(id)?.values() || []) {
+      if (config.included) backgroundCount += config.reference_ids.length;
+    }
+  }
+  background.hidden = !selected.size;
+  background.setAttribute("aria-expanded", String(showBackground));
+  background.textContent = showBackground ? "收起背景选项" : backgroundCount
+    ? "补充背景（已选 " + backgroundCount + " 列）" : "补充背景（可选）";
+  byId("background-hint").hidden = !showBackground || !selected.size;
+  byId("suggest-scope").hidden = !requirements.value.trim() || !selected.size;
+  byId("suggest-scope").disabled = loadingFiles || suggesting;
+  byId("suggest-scope").textContent = suggesting ? "正在分析研究要求…" : "按研究要求建议范围";
+  byId("next").disabled = !ready || busy || (dataMode && !hasData);
+  byId("back").disabled = !ready || busy;
+  byId("submit").disabled = !ready || !presentationId || busy || step !== 2;
+  byId("add").disabled = loadingFiles;
+  byId("cancel").disabled = busy;
+  byId("close").disabled = busy;
+}
+function renderSources() {
+  const list = byId("sources");
+  list.replaceChildren();
+  if (sources.size === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "尚未添加数据文件。";
+    list.append(empty);
+  }
+  for (const source of sources.values()) {
+    const label = document.createElement("label");
+    label.className = "source";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.disabled = !source.usable;
+    check.checked = selected.has(source.id);
+    check.addEventListener("change", () => {
+      if (check.checked) selected.add(source.id);
+      else selected.delete(source.id);
+      renderScope();
+      scopeChanged();
+    });
+    const info = document.createElement("span");
+    const name = document.createElement("strong");
+    name.textContent = source.name;
+    const detail = document.createElement("span");
+    detail.className = "detail";
+    detail.textContent = source.usable ? source.detail : "暂不可用 · " + source.detail;
+    info.append(name, detail);
+    label.append(check, info);
+    list.append(label);
+    if (!source.usable && source.tables?.some(table => table.columns.length)) {
+      const preview = element("details");
+      preview.append(element("summary","","查看文件样本"));
+      for (const table of source.tables) {
+        preview.append(element("strong","col-name",table.label));
+        for (const col of table.columns.filter(column => column.samples.length).slice(0,6)) {
+          preview.append(element("span","col-sample",col.label + " · " + col.samples.slice(0,2).join("　／　")));
+        }
+      }
+      list.append(preview);
+    }
+  }
+}
+async function api(endpoint, init) {
+  const response = await fetch(endpoint, init);
+  let result;
+  try { result = await response.json(); }
+  catch { throw new Error("无法读取本地服务响应，请回到原对话查看本轮构建状态。"); }
+  if (!response.ok || result.error) throw new Error(result.error || "本地服务未能处理此请求。");
+  return result;
+}
+function jsonPost(body) {
+  return {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+}
+function describeError(error) {
+  return error instanceof TypeError ? "无法连接本地表单服务，请回到原对话检查启动状态。" : error.message;
+}
+function recordSource(source, checked) {
+  sources.set(source.id, source);
+  if (!selections.has(source.id)) selections.set(source.id, new Map());
+  if (source.usable && checked) selected.add(source.id);
+  else selected.delete(source.id);
+}
+function clearDraft() {
+  try { sessionStorage.removeItem(draftKey); } catch { /* 本地存储可被浏览器禁用。 */ }
+}
+function takeDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+    clearDraft();
+    if (draft && Date.now() - draft.saved < 12 * 60 * 60 * 1000) return draft;
+  } catch { clearDraft(); }
+  return null;
+}
+window.addEventListener("pagehide", () => {
+  if (!ready || form.hidden) return;
+  const draft = {
+    saved:Date.now(), mode:chosen("mode"), locked:modeLocked, axis:chosen("axis"),
+    sample_size:chosen("sample-size"),
+    requirements:byId("requirements").value, pasted_text:byId("pasted").value,
+    step, show_background:showBackground, paste_open:byId("paste-box").open, source_ids:[...selected], known:[...sources.keys()],
+    selections:[...selections].map(([key, tables]) => [key,[...tables]])
+  };
+  try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); }
+  catch {
+    // 超出存储限额时仍保留选择和研究要求，页面内提交始终使用完整原文。
+    draft.pasted_text = "";
+    draft.pasteOmitted = true;
+    try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { clearDraft(); }
+  }
+});
+async function start() {
+  byId("retry").hidden = true;
+  byId("error").textContent = "";
+  ready = false;
+  presentationId = "";
+  sync();
+  try {
+    if (!dialog.matches(":modal") || document.visibilityState !== "visible") return;
+    const state = await api("state");
+    const presented = await api("present",jsonPost({}));
+    if (!presented.presentation_id) throw new Error("本地服务未能开启构建弹窗，请重试。");
+    presentationId = presented.presentation_id;
+    const draft = takeDraft();
+    const prefill = draft || state.prefill || {};
+    showBackground = Boolean(draft?.show_background);
+    sources.clear();
+    selected.clear();
+    selections.clear();
+    for (const source of state.sources) {
+      const checked = draft?.known?.includes(source.id) ? draft.source_ids.includes(source.id) : source.selected !== false;
+      recordSource(source, checked);
+    }
+    for (const [id, tables] of draft?.selections || []) {
+      const source = sources.get(id);
+      if (!source) continue;
+      const saved = new Map(tables);
+      for (const table of source.tables || []) {
+        const previous = saved.get(table.id);
+        if (!previous) continue;
+        const cfg = selection(source,table);
+        cfg.included = table.columns.some(col => col.selectable) && previous.included;
+        cfg.column_ids = table.columns.filter(col => col.selectable && previous.column_ids.includes(col.id)).map(col => col.id);
+        cfg.reference_ids = table.columns
+          .filter(col => col.samples.length && previous.reference_ids?.includes(col.id) && !cfg.column_ids.includes(col.id))
+          .map(col => col.id);
+        cfg.moreOpen = previous.moreOpen;
+      }
+    }
+    renderSources();
+    renderScope();
+    byId("requirements").value = prefill.requirements || "";
+    byId("pasted").value = prefill.pasted_text || "";
+    updatePaste();
+    scopeStatus("");
+    byId("paste-box").open = draft ? draft.paste_open || draft.pasteOmitted : Boolean(byId("pasted").value);
+    if (draft?.pasteOmitted) byId("upload-status").textContent = "浏览器暂存空间不足，请重新粘贴待分析文字。";
+    choose("axis", prefill.axis || "auto");
+    if (!choose("sample-size", String(prefill.sample_size))) choose("sample-size", "300");
+    const hasMode = choose("mode", prefill.mode);
+    modeLocked = hasMode && (!draft || draft.locked);
+    ready = true;
+    setStep(draft?.step === 2 ? 2 : 1, false);
+  } catch (error) {
+    ready = false;
+    byId("sources").textContent = "本轮资料尚未读取。";
+    byId("error").textContent = describeError(error);
+    byId("retry").hidden = false;
+  }
+  sync();
+}
+async function upload(files) {
+  loadingFiles = true;
+  sync();
+  const failures = [];
+  for (const file of files) {
+    byId("upload-status").textContent = "正在检查 " + file.name + "…";
+    try {
+      const result = await api("file?name=" + encodeURIComponent(file.name), {
+        method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file
+      });
+      const fresh = !sources.has(result.source.id);
+      recordSource(result.source, true);
+      renderSources();
+      renderScope();
+      scopeChanged();
+      if (fresh && result.source.usable && byId("requirements").value.trim()) {
+        try {
+          await suggestScope([result.source.id],byId("requirements").value.trim());
+        } catch (error) {
+          failures.push(file.name + " · 已读取文件。按研究要求生成建议时遇到问题：" + describeError(error));
+        }
+      }
+    } catch (error) {
+      failures.push(file.name + " · " + describeError(error));
+    }
+  }
+  byId("upload-status").textContent = failures.join("\n");
+  byId("files").value = "";
+  loadingFiles = false;
+  sync();
+}
+function finish(title, text) {
+  clearDraft();
+  form.hidden = true;
+  byId("steps").hidden = true;
+  byId("done-title").textContent = title;
+  byId("done-text").textContent = text;
+  byId("done").hidden = false;
+  byId("done").focus();
+}
+async function send(endpoint, payload) {
+  sending = true;
+  byId("error").textContent = "";
+  sync();
+  try {
+    const result = await api(endpoint, jsonPost(payload));
+    if (result.ok !== true) throw new Error("本地服务未确认此操作，请重试。");
+    if (endpoint === "cancel") finish("已取消本轮构建", "可以关闭此窗口，回到原对话。");
+    else finish("构建要求已提交", "AI 将按本次选择生成标签字典。回到原对话可查看进度和 Excel。");
+  } catch (error) {
+    byId("error").textContent = describeError(error);
+  } finally {
+    sending = false;
+    sync();
+  }
+}
+function submitFromDialog(event) {
+  if (!event.isTrusted || !ready || sending || loadingFiles || suggesting ||
+      step !== 2 || !presentationId || !dialog.matches(":modal")) return;
+  const mode = chosen("mode"), axis = chosen("axis");
+  const requirements = byId("requirements").value.trim();
+  if ((mode === "brief" || axis === "custom") && !requirements) {
+    byId("error").textContent = axis === "custom" ? "请写明自定义划分依据。" : "请填写本次研究对象或构建要求。";
+    byId("requirements").focus();
+    return;
+  }
+  try {
+    const sampleSize = chosen("sample-size");
+    const scope = mode === "data"
+      ? {...scopePayload(), sample_size:sampleSize === "all" ? "all" : Number(sampleSize)}
+      : {source_ids:[], pasted_text:""};
+    send("submit", {mode, axis, requirements, ...scope, presentation_id:presentationId});
+  } catch (error) {
+    byId("error").textContent = describeError(error);
+  }
+}
+form.addEventListener("submit", event => event.preventDefault());
+byId("submit").addEventListener("click", submitFromDialog);
+form.addEventListener("input", () => { byId("error").textContent = ""; });
+for (const radio of form.querySelectorAll('input[name="mode"]')) {
+  radio.addEventListener("click", () => { modeLocked = true; sync(); });
+  radio.addEventListener("change", () => { modeLocked = true; sync(); });
+}
+for (const radio of form.querySelectorAll('input[name="axis"]')) radio.addEventListener("change", sync);
+for (const radio of form.querySelectorAll('input[name="sample-size"]')) radio.addEventListener("change", sync);
+for (const button of form.querySelectorAll("button[data-axis]")) {
+  button.addEventListener("click", () => { choose("axis", button.dataset.axis); sync(); });
+}
+byId("fill-example").addEventListener("click", () => {
+  const examples = {
+    auto:"研究手机语音助手的使用反馈，重点看用户唤醒、发出指令和收到回复时遇到的体验问题。",
+    function:"研究手机上的 AI 功能。一级按产品功能划分，如语音助手、内容推荐、图片编辑；在每个功能下细分用户遇到的体验问题。",
+    experience:"研究手机上的 AI 功能。一级按体验维度划分，如响应效率、理解准确性、操作便利性；每个维度再区分功能和具体体验点。",
+    custom:"研究手机语音助手。一级按使用阶段划分为首次设置、日常使用和故障恢复，每个阶段再划分任务和具体体验点。"
+  };
+  const target = byId("requirements"), example = examples[chosen("axis")];
+  if (!target.value.includes(example)) target.value = [target.value.trim(), example].filter(Boolean).join("\n");
+  byId("error").textContent = "";
+  sync();
+  target.focus();
+});
+byId("pasted").addEventListener("input", () => { updatePaste(); scopeChanged(); });
+byId("background-toggle").addEventListener("click", () => {
+  showBackground = !showBackground;
+  renderScope();
+  sync();
+});
+byId("suggest-scope").addEventListener("click",resuggest);
+byId("requirements").addEventListener("input",sync);
+byId("add").addEventListener("click", () => byId("files").click());
+byId("files").addEventListener("change", () => upload(Array.from(byId("files").files)));
+function closeDialog(event) {
+  event.preventDefault();
+  if (!event.isTrusted || sending || loadingFiles || suggesting) return;
+  if (form.hidden) {
+    dialog.close();
+    byId("closed-status").hidden = false;
+  } else {
+    send("cancel", {});
+  }
+}
+byId("cancel").addEventListener("click", closeDialog);
+byId("close").addEventListener("click", closeDialog);
+byId("done-dismiss").addEventListener("click", closeDialog);
+dialog.addEventListener("cancel", closeDialog);
+byId("next").addEventListener("click", event => { if (event.isTrusted) setStep(2); });
+byId("back").addEventListener("click", event => { if (event.isTrusted) setStep(1); });
+byId("retry").addEventListener("click", start);
+dialog.showModal();
+byId("dialog-title").focus({preventScroll:true});
+if (document.visibilityState === "visible") start();
+else document.addEventListener("visibilitychange",start,{once:true});
+</script>
+</body>
+</html>

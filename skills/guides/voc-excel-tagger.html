@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>逐条打标并回填 Excel · Media Core</title><link rel="stylesheet" href="guide.css"></head>
+<body><nav aria-label="主导航"><a href="../../index.html">← Media Core 首页</a><a href="../voc-excel-tagger/SKILL.md">Skill 原文</a><a href="../voc-excel-tagger/references/workflow.md">打标与接续说明</a></nav>
+<main><header><small>使用手册　/　voc-excel-tagger</small><h1>逐条打标并回填 Excel</h1><p>让 AI 按同一份字典阅读每条原文，逐项标明命中依据。结果另存，便于对照原始记录。</p></header>
+<dl><dt>准备</dt><dd>本机浏览器、Python 和 openpyxl。准备一份含各级编码、名称及三级定义的字典。已有字典可直接使用。</dd><dt>输入</dt><dd>一套标签字典、一份或多份 Excel 原表</dd><dt>交付</dt><dd>打标结果副本、逐条证据和处理统计</dd></dl>
+<h2>在 AI 客户端发起任务</h2><p>安装同名 Skill 后，在支持读取工作目录和运行本地脚本的客户端中发送下面这段话。请将示例中的产品名和材料换成自己的。</p>
+<blockquote>请用 voc-excel-tagger 打开打标设置，按已确认的小星芒标签字典处理采集结果。主帖读标题与正文，评论只读本条原文。逐条打标，另存 Excel 并列出待复核项。</blockquote>
+<h2>操作步骤</h2><ol>
+<li><h3>核对文件和版本</h3><p>在「选择资料」中选择一套字典和数据文件。检查字典版本，避免把旧结果表误选作输入。</p></li>
+<li><h3>预览选中的原文</h3><p>在「确认与打标」中逐表核对分析列和样本。排除无关元数据，确认后点击「开始打标」。评论与回复各自取证，不能借用主帖观点。</p></li>
+<li><h3>对照标签和证据</h3><p>同一行可命中多个指标。模拟原话“方言经常听错，但回复很快”包含两个判断。若字典覆盖两者，每个标签都应引用对应的连续原文。</p></li>
+</ol><h2>如何验收</h2><p>核对总数、命中、无匹配、待复核、待打标和失败数。结果中的 4 表示命中，0 表示已判断无匹配。中断后可沿用同轮检查点，换字典或改原文需重新确认。</p><h2>下一步</h2><p>分析时一并提供原文、字典版本、已打标副本和待复核情况，说明是否按记录去重。</p></main>
+<footer aria-label="相关手册"><a href="voc-taxonomy-builder.html">← 建立三级标签字典</a><a href="social-voc-analysis.html">从原声到研究报告 →</a></footer></body></html>

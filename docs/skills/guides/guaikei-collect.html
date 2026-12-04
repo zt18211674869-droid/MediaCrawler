@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>批量采集帖子与评论 · Media Core</title><link rel="stylesheet" href="guide.css"></head>
+<body><nav aria-label="主导航"><a href="../../index.html">← Media Core 首页</a><a href="https://github.com/zt18211674869-droid/MediaCrawler/blob/main/skills/guaikei-collect/SKILL.md">Skill 原文</a><a href="https://github.com/zt18211674869-droid/MediaCrawler/blob/main/skills/guaikei-collect/references/mcp-runner.md">采集执行说明</a></nav>
+<main><header><small>使用手册　/　guaikei-collect</small><h1>批量采集帖子与评论</h1><p>按关键词搜索小红书和抖音，合并重复主帖，把评论、回复和作者资料整理成可筛选的 Excel。</p></header>
+<dl><dt>准备</dt><dd>已接通的 <a href="../mcp/guaikei/index.html">GUAIKEI MCP</a>、Python 3.9+ 和本机浏览器。先用少量记录核对权限、额度和结果。</dd><dt>输入</dt><dd>关键词、平台、时间范围、数量上限</dd><dt>交付</dt><dd>采集结果.xlsx、任务台账和原始回包</dd></dl>
+<h2>在 AI 客户端发起任务</h2><p>安装同名 Skill 后，在支持读取工作目录和运行本地脚本的客户端中发送下面这段话。请将示例中的产品名和材料换成自己的。</p>
+<blockquote>请用 guaikei-collect 打开采集设置。搜索小红书和抖音近一周的“小星芒手机”，每个平台最多取 20 篇主帖，每帖最多取 30 条评论和回复，暂不取作者资料。</blockquote>
+<h2>操作步骤</h2><ol>
+<li><h3>选平台和关键词</h3><p>每个平台与关键词的组合单独计数。两个平台各搜一个词、每组限 20 篇，去重前最多请求 40 篇。先看预算，再增加关键词。</p></li>
+<li><h3>确认时间和补充字段</h3><p>在弹窗选择时间窗，分别勾选评论与作者资料。评论上限包含回复，作者资料只针对发主帖的人。确认后客户端调用 MCP，按平台和作品 ID 去重，再处理补充任务。</p></li>
+<li><h3>先看首页，再筛明细</h3><p>打开「采集结果.xlsx」，核对实际取得的主帖、评论、回复及作者数量。用「任务记录」定位未完成任务，保留同轮目录以便续查或重新导出。</p></li>
+</ol><h2>如何验收</h2><p>实际少于上限时，先看是否触顶、时间待核或请求失败。关闭评论采集和实际零评论要分开记录。抽查几个来源链接，并将结果描述为本轮发现。</p><h2>下一步</h2><p>需要统一分类时，把原表交给建标工具。只想回答一个研究问题，也可以直接<a href="social-voc-analysis.html">分析已有材料</a>。</p></main>
+<footer aria-label="相关手册"><a href="../mcp/guaikei/index.html">← 配置 GUAIKEI MCP</a><a href="voc-taxonomy-builder.html">建立三级标签字典 →</a></footer></body></html>

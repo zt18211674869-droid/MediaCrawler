@@ -5,10 +5,11 @@ import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ("guaikei-collect", "voc-taxonomy-builder", "voc-excel-tagger", "social-voc-analysis")
+SITE = "https://zt18211674869-droid.github.io/MediaCrawler/"
 
 
 def build(target):
-    files = ["index.html", "demo.html", "skills/README.md"]
+    files = ["index.html", "demo.html"]
     for name in (*SKILLS, "guides", "mcp"):
         folder = ROOT / "skills" / name
         entry = folder / ("SKILL.md" if name in SKILLS else
@@ -22,11 +23,19 @@ def build(target):
             if path.suffix.lower() in {".py", ".js", ".json", ".yaml", ".md", ".css", ".html", ".xlsx"}:
                 files.append(rel.as_posix())
     readme = (ROOT / "README.md").read_text(encoding="utf-8").split("## 目录")[0]
+    readme = readme.replace(f"]({SITE})", "](index.html)").replace(SITE, "")
+    skills_readme = (ROOT / "skills/README.md").read_text(encoding="utf-8")
+    skills_readme = (
+        skills_readme.replace(f"]({SITE})", "](../index.html)")
+        .replace(f"]({SITE}skills/", "](")
+        .replace(f"]({SITE}", "](../")
+    )
     with ZipFile(target, "x", ZIP_DEFLATED) as archive:
         archive.writestr("Media Core/README.md", readme)
+        archive.writestr("Media Core/skills/README.md", skills_readme)
         for name in files:
             archive.write(ROOT / name, "Media Core/" + name)
-    print(target, len(files) + 1, "files")
+    print(target, len(files) + 2, "files")
 
 
 if __name__ == "__main__":

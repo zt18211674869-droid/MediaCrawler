@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Core · 五步演示</title>
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --surface: #ffffff;
+      --header-tint: #fdf8f3;
+      --soft-tint: #f7f4ef;
+      --border: #eae4dc;
+      --border-strong: #d9d0c5;
+      --text: #1f2328;
+      --text-secondary: #4b525c;
+      --text-muted: #7c828b;
+      --accent: #b85d32;
+      --accent-soft: #f9ede6;
+      --teal: #2f6f64;
+      --teal-soft: #eef6f4;
+      --blue-ui: #1d5fd1;
+      --blue-ui-soft: #edf3fe;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+      padding: 36px 24px 64px;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Section Divider (Matches reference screenshot) */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-divider-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .section-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-divider-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Page Header */
+    .page-head {
+      margin-bottom: 28px;
+    }
+
+    .page-head h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .page-head p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Part 1: Compact 5-Step Flow */
+    .flow-wrap {
+      margin-bottom: 34px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      position: relative;
+    }
+
+    .flow-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 14px 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flow-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .flow-card.active {
+      border-color: var(--accent);
+      background: var(--header-tint);
+      box-shadow: 0 2px 10px rgba(184, 93, 50, 0.08);
+    }
+
+    .flow-card:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .flow-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .flow-code {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .flow-role {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .flow-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .flow-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .flow-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flow-note strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Part 2: Main Module Card (Reference Style) */
+    .detail-section {
+      scroll-margin-top: 24px;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .module-card-head {
+      background: var(--header-tint);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 26px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .module-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .module-id {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .module-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .module-subtitle {
+      font-size: 13.8px;
+      color: var(--text-secondary);
+      padding-left: 34px;
+    }
+
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .role-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .nav-btns {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn + .nav-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--soft-tint);
+      color: var(--accent);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Two-column Body */
+    .module-card-body {
+      padding: 22px 26px 26px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Left Column: Clean Spec Boxes */
+    .spec-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spec-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface);
+    }
+
+    .spec-box-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 9px;
+    }
+
+    .kv-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 13.5px;
+    }
+
+    .kv-key {
+      color: var(--text-muted);
+      font-size: 12.8px;
+    }
+
+    .kv-val {
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Command Box (Simple one-click copy) */
+    .cmd-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--soft-tint);
+      padding: 13px 15px;
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 10px;
+    }
+
+    .cmd-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    .copy-btn {
+      border: 1px solid var(--teal);
+      background: var(--surface);
+      color: var(--teal);
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .cmd-text {
+      font-size: 13.2px;
+      color: var(--text);
+      line-height: 1.65;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    /* Right Column: Visual Diagram / Mockup Frame */
+    .visual-frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fcfbf9;
+      padding: 16px;
+    }
+
+    .visual-caption {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Mockup UI Components */
+    .mock-dialog {
+      background: #ffffff;
+      border: 1px solid #d9e0ea;
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(31, 35, 40, 0.06);
+      font-size: 12.5px;
+    }
+
+    .mock-dialog-head {
+      background: linear-gradient(180deg, #edf3fd 0%, #f8faff 100%);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .mock-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .mock-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .mock-dialog-body {
+      padding: 13px 14px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mock-field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .mock-input {
+      border: 1px solid #d5dce6;
+      border-radius: 5px;
+      padding: 6px 9px;
+      color: #1e293b;
+      background: #fff;
+      font-size: 12px;
+    }
+
+    .mock-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mock-chip {
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid transparent;
+    }
+
+    .mock-chip.on {
+      background: var(--blue-ui-soft);
+      color: var(--blue-ui);
+      border-color: #c5d9fe;
+      font-weight: 600;
+    }
+
+    .mock-chip.teal {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: #b8dcd5;
+      font-weight: 600;
+    }
+
+    .mock-switches {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mock-sw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #334155;
+      background: #fff;
+    }
+
+    .mock-sw-row + .mock-sw-row {
+      border-top: 1px solid #edf2f7;
+    }
+
+    .sw-pill {
+      width: 28px;
+      height: 15px;
+      border-radius: 99px;
+      background: var(--blue-ui);
+      position: relative;
+      display: inline-block;
+    }
+
+    .sw-pill::after {
+      content: "";
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .mock-num {
+      padding: 1px 8px;
+      border: 1px solid #d5dce6;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+
+    .mock-btn-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .mock-btn-primary {
+      background: var(--blue-ui);
+      color: #fff;
+      border-radius: 5px;
+      padding: 5px 16px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .mock-btn-ghost {
+      background: #f1f5f9;
+      color: #475569;
+      border-radius: 5px;
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+
+    /* Data Structure / Table Mockup */
+    .schema-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      font-size: 12.2px;
+    }
+
+    .schema-head {
+      background: var(--soft-tint);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .schema-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .schema-body {
+      padding: 11px 13px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .tag-pill.hl {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .mini-table th {
+      background: var(--soft-tint);
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tree-preview {
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      font-size: 11.8px;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 4px;
+    }
+
+    .tree-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--soft-tint);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 88px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.8px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 99px;
+      background: #efeae3;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    .quote-mini {
+      border-left: 2px solid var(--accent);
+      background: var(--header-tint);
+      padding: 7px 10px;
+      border-radius: 0 6px 6px 0;
+      font-size: 11.8px;
+      color: var(--text-secondary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--text);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: 0.18s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .flow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .flow-card:not(:last-child)::after {
+        display: none;
+      }
+      .module-card-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 14px 44px;
+      }
+      .flow-grid {
+        grid-template-columns: 1fr;
+      }
+      .module-card-head {
+        flex-direction: column;
+        padding: 16px 18px;
+      }
+      .module-subtitle {
+        padding-left: 0;
+      }
+      .module-card-body {
+        padding: 18px;
+      }
+    }
+   .page-head{margin-top:16px} .module-card-body>*{min-width:0} .visual-frame{overflow:auto}
+    @media(max-width:600px){.section-divider-title{white-space:normal}.section-divider-meta{display:none}.col-label{flex-wrap:wrap}.module-card-body{display:block}.visual-frame{margin-top:10px}.cmd-box{margin-bottom:20px}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a href="index.html" style="color:var(--teal)">← Media Core 首页</a>
+    <header class="page-head">
+      <h1>从原帖到报告 · 五步演示</h1>
+      <p>页面展示模拟数据和操作示意。复制指令后，请在已配置的 AI 客户端中执行。</p>
+    </header>
+
+    <!-- Section 1: Overall Workflow -->
+    <section class="flow-wrap" aria-label="整体流程">
+      <div class="section-divider">
+        <span class="section-divider-title">整体流程 · 先看全景，点击任意环节查看详情</span>
+        <span class="section-divider-line"></span>
+        <span class="section-divider-meta">键盘 ← / → 可切换</span>
+      </div>
+
+      <div class="flow-grid" id="flowGrid"></div>
+
+      <div class="flow-note">
+        <span><strong>常见组合：</strong>完整流程走 1 → 5 的全部步骤。在线专题可选 1 和 5，已有材料可直接做第 5 步。</span>
+        <span>点击上方卡片即可跳转至下方能力解析</span>
+      </div>
+    </section>
+
+    <!-- Section 2: Module Detail -->
+    <section class="detail-section" id="detailSection" aria-label="分模块能力解析">
+      <div class="section-divider">
+        <span class="section-divider-title" id="detailDividerTitle">操作步骤、示例指令与界面</span>
+        <span class="section-divider-line"></span>
+        <span class="section-divider-meta" id="detailCounter">1 / 5</span>
+      </div>
+
+      <article class="module-card">
+        <div class="module-card-head">
+          <div>
+            <div class="module-title-row">
+              <span class="module-id" id="modId">S1</span>
+              <h2 class="module-title" id="modTitle"></h2>
+            </div>
+            <p class="module-subtitle" id="modSubtitle"></p>
+              <a id="manual" style="display:inline-block;margin-top:10px;color:var(--teal);font-weight:bold">打开本环节使用手册 →</a>
+          </div>
+          <div class="head-right">
+            <span class="role-label" id="modRole"></span>
+            <div class="nav-btns">
+              <button class="nav-btn" id="btnPrev" type="button">← 上一步</button>
+              <button class="nav-btn" id="btnNext" type="button">下一步 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="module-card-body">
+          <!-- Left: Highlights/Flow + One-click Command -->
+          <div class="spec-stack">
+            <div>
+              <div class="col-label">
+                <span>操作要点</span>
+                <span id="modCode"></span>
+              </div>
+              <div class="spec-stack" id="leftSpecs"></div>
+            </div>
+
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span class="cmd-title">示例指令</span>
+                <button class="copy-btn" id="btnCopy" type="button">复制指令</button>
+              </div>
+              <div class="cmd-text" id="modPrompt"></div>
+            </div>
+          </div>
+
+          <!-- Right: Single Diagram (Popup or Data Structure) -->
+          <div>
+            <div class="col-label">
+              <span id="visualLabel">界面 / 数据结构示意</span>
+            </div>
+            <div class="visual-frame">
+              <div id="visualCanvas"></div>
+              <p class="visual-caption" id="visualCaption"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">已复制指令</div>
+
+  <script>
+    const MODULES = [
+      {
+        codeLabel: "S1",
+        skillName: "GUAIKEI MCP",
+        shortTitle: "MCP 底座",
+        title: "GUAIKEI 社媒 MCP · 接通多平台公开数据",
+        subtitle: "在线取数时使用。配置好客户端连接后，AI 用自然语言就能直接读取社媒内容与评论。",
+        role: "底层连接",
+        flowDesc: "连接小红书、抖音、快手、TikTok，实时查帖与拉评论。",
+        specs: [
+          {
+            heading: "能获取什么",
+            rows: [
+              { k: "平台", v: "覆盖小红书、抖音、快手、TikTok 四个平台。" },
+              { k: "内容", v: "支持关键词搜笔记/作品、看详情、拉评论、查博主主页与点赞收藏等互动数据。" }
+            ]
+          },
+          {
+            heading: "设计亮点",
+            rows: [
+              { k: "直连", v: "不需要写爬虫脚本，一句话即可触发（用 GUAIKEI + 平台 + 关键词/链接 + 数量）。" },
+              { k: "可信", v: "保留实际返回的链接与原始字段，缺失时注明。" }
+            ]
+          }
+        ],
+        prompt: "请使用 GUAIKEI MCP，搜索小红书上“小星芒”相关的 5 条笔记，用表格列出标题、作者、发布时间、点赞数和真实来源链接。",
+        visualLabel: "返回数据结构示意",
+        visualCaption: "字段示例。请按实际返回记录保留原文、来源链接和缺失字段。",
+        renderVisual: () => `
+          <div class="schema-card">
+            <div class="schema-head">
+              <span>GUAIKEI MCP · 返回数据结构</span>
+              <span class="schema-badge">4 大平台实时接口</span>
+            </div>
+            <div class="schema-body">
+              <div class="pill-row">
+                <span class="tag-pill hl"><span class="tag-dot" style="background:#2f6f64"></span>小红书</span>
+                <span class="tag-pill hl"><span class="tag-dot" style="background:#2f6f64"></span>抖音</span>
+                <span class="tag-pill"><span class="tag-dot"></span>快手</span>
+                <span class="tag-pill"><span class="tag-dot"></span>TikTok</span>
+              </div>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>层级</th>
+                    <th>核心返回字段</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>主帖 / 作品</strong></td>
+                    <td>note_id、标题、正文、作者昵称、发布时间、点赞/收藏/评论数</td>
+                  </tr>
+                  <tr>
+                    <td><strong>评论 / 回复</strong></td>
+                    <td>comment_id、评论原文、点赞数、回复层级、评论时间</td>
+                  </tr>
+                  <tr>
+                    <td><strong>来源追溯</strong></td>
+                    <td>完整笔记链接（含 xsec_token）、原始 JSON 回包</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+      {
+        codeLabel: "S2",
+        skillName: "guaikei-collect",
+        shortTitle: "数据获取 Skill",
+        title: "数据获取 Skill · 弹窗配置，批量采集并导出 Excel",
+        subtitle: "把零散取数变成标准化批量采集：先弹窗确认关键词、平台、时间窗与上限，再自动去重入表。",
+        role: "批量抓数",
+        flowDesc: "弹窗设范围与数量，批量抓取双平台主帖、评论与作者表。",
+        specs: [
+          {
+            heading: "执行流程",
+            rows: [
+              { k: "配置", v: "检查 MCP 后弹出配置表单，填写关键词、勾选抖音/小红书、时间窗及评论/作者开关。" },
+              { k: "采集", v: "默认并发 10、主帖上限 1,000 篇、评论上限 5,000 条/帖；按作品 ID 去重，一帖多词只抓一次。" }
+            ]
+          },
+          {
+            heading: "交付产出",
+            rows: [
+              { k: "表格", v: "直接输出《采集结果.xlsx》（含总览、主帖、评论与回复、主帖作者、任务记录 5 张表）。" },
+              { k: "台账", v: "同步落盘原始 JSON/JSONL 与 SQLite 台账，支持回执续查与补全小红书完整链接。" }
+            ]
+          }
+        ],
+        prompt: "使用 guaikei-collect，帮我采集小红书和抖音近一周关于“小星芒、华为星芒、OSTA星芒手机”的主帖和评论，打开弹窗让我确认参数后再执行。",
+        visualLabel: "采集配置弹窗示意",
+        visualCaption: "用户在浏览器中勾选参数并点「确认」后，后台自动执行调度、去重与导出。",
+        renderVisual: () => `
+          <div class="mock-dialog">
+            <div class="mock-dialog-head">
+              <span>怪 K · 采集配置</span>
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="mock-dialog-body">
+              <div>
+                <div class="mock-field-label">关键词（逗号或换行分隔）</div>
+                <div class="mock-input">小星芒，华为星芒，OSTA星芒手机</div>
+              </div>
+              <div>
+                <div class="mock-field-label">平台（可多选）</div>
+                <div class="mock-chips">
+                  <span class="mock-chip on">✓ 小红书</span>
+                  <span class="mock-chip on">✓ 抖音</span>
+                </div>
+              </div>
+              <div>
+                <div class="mock-field-label">时间范围</div>
+                <div class="mock-chips">
+                  <span class="mock-chip">近一天</span>
+                  <span class="mock-chip on">✓ 近一周</span>
+                  <span class="mock-chip">近半个月</span>
+                  <span class="mock-chip">近半年</span>
+                </div>
+              </div>
+              <div class="mock-switches">
+                <div class="mock-sw-row"><span>获取主帖评论（每帖上限 5,000）</span><span class="sw-pill"></span></div>
+                <div class="mock-sw-row"><span>获取原帖作者资料</span><span class="sw-pill"></span></div>
+                <div class="mock-sw-row"><span>每组主帖上限 / 并发数</span><span><span class="mock-num">1000</span> / <span class="mock-num">10</span></span></div>
+              </div>
+              <div class="mock-btn-bar">
+                <span class="mock-btn-primary">确认并开始采集</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        codeLabel: "S3",
+        skillName: "voc-taxonomy-builder",
+        shortTitle: "标签系统生成 Skill",
+        title: "标签系统生成 Skill · 从原声归纳三级 VOC 标签字典",
+        subtitle: "把杂乱的用户反馈或研究需求，系统化沉淀为可供同事与 AI 独立复用的标准 Excel 标签字典。",
+        role: "建标签体系",
+        flowDesc: "弹窗选列与划分口径，抽样归纳并试标校准，输出三级字典。",
+        specs: [
+          {
+            heading: "构建流程",
+            rows: [
+              { k: "弹窗", v: "选择数据文件（或仅按研究要求），确认分析列、一级划分口径（功能/体验/自定义）和抽样量。" },
+              { k: "建树", v: "分批切分观点归纳为「一级维度 / 二级模块 / 三级监测指标」，每个二级标配 .99「其他」兜底。" }
+            ]
+          },
+          {
+            heading: "质量保障",
+            rows: [
+              { k: "试标", v: "样本条件允许时，留出约 20% 做试标，检查易混淆边界并修订后再正式导出。" },
+              { k: "交付", v: "生成 17 列标准《标签字典.xlsx》，含正负判定、相邻边界、证据页与统计规则页。" }
+            ]
+          }
+        ],
+        prompt: "使用 voc-taxonomy-builder，基于这份星芒手机采集结果 Excel，按“用户体验维度”作为一级划分，帮我构建一套三级 VOC 标签字典，先打开弹窗让我确认设置。",
+        visualLabel: "建标弹窗与输出字典结构示意",
+        visualCaption: "默认分层随机抽样 300 条（可选 500 条或全部），仅按要求建字典时，模拟例会单独标明。",
+        renderVisual: () => `
+          <div class="mock-dialog">
+            <div class="mock-dialog-head">
+              <span>构建 VOC 标签体系 · 设置确认</span>
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="mock-dialog-body">
+              <div>
+                <div class="mock-field-label">1. 已选资料与分析列</div>
+                <div class="mock-chips">
+                  <span class="mock-chip teal">✓ 星芒手机_采集结果.xlsx</span>
+                  <span class="mock-chip on">✓ 帖子正文</span>
+                  <span class="mock-chip on">✓ 评论原文</span>
+                </div>
+              </div>
+              <div>
+                <div class="mock-field-label">2. 一级维度划分口径</div>
+                <div class="mock-chips">
+                  <span class="mock-chip">按产品功能</span>
+                  <span class="mock-chip on">✓ 按体验维度</span>
+                  <span class="mock-chip">自动建议</span>
+                  <span class="mock-chip">自定义</span>
+                </div>
+              </div>
+              <div>
+                <div class="mock-field-label">3. 归纳数据量（可留样试标）</div>
+                <div class="mock-chips">
+                  <span class="mock-chip on">✓ 抽样 300 条</span>
+                  <span class="mock-chip">抽样 500 条</span>
+                  <span class="mock-chip">全部数据</span>
+                </div>
+              </div>
+              <div class="tree-preview">
+                <span>输出三级路径示例：</span>
+                <div class="tree-path">准确性 / 语音识别 / 方言识别  (+ 模块内 .99 其他)</div>
+              </div>
+              <div class="mock-btn-bar">
+                <span class="mock-btn-primary">开始构建</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        codeLabel: "S4",
+        skillName: "voc-excel-tagger",
+        shortTitle: "打标签 Skill",
+        title: "打标签 Skill · 逐条语义判断、核对证据并回填 Excel",
+        subtitle: "依据选定的标签字典，对帖子、评论、回复逐条做 AI 语义打标，保留原表结构并附逐字证据。",
+        role: "全量精标",
+        flowDesc: "弹窗核对字典与数据列，全量语义打标并强制校验原文证据。",
+        specs: [
+          {
+            heading: "打标机制",
+            rows: [
+              { k: "确认", v: "每轮先弹窗核对 1 套字典与待打标数据表/分析列，点击「开始打标」后才读取整表。" },
+              { k: "语义", v: "先判相关性再拆独立观点，支持单条多标签；每条命中必须引用本条原文的逐字证据。" }
+            ]
+          },
+          {
+            heading: "回写与容错",
+            rows: [
+              { k: "续跑", v: "全量按行写入 JSONL 检查点，支持分片并行与断点接续，绝不把未处理行当无匹配。" },
+              { k: "回填", v: "另存结果 Excel：4 表示命中、0 表示无匹配，多标签逐行展示完整路径，并附「打标依据」页。" }
+            ]
+          }
+        ],
+        prompt: "使用 voc-excel-tagger，用这套三级标签字典给这份星芒手机帖子和评论 Excel 做全量逐条打标并回填结果，先打开弹窗让我确认字典和打标列。",
+        visualLabel: "打标确认弹窗与回填列示意",
+        visualCaption: "导出前脚本自动校验记录 ID、合法编码与逐字证据，确保每条标签都能回查原句。",
+        renderVisual: () => `
+          <div class="mock-dialog">
+            <div class="mock-dialog-head">
+              <span>逐条打标 · 确认资料与回填结果</span>
+              <div class="mock-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div class="mock-dialog-body">
+              <div class="pill-row">
+                <span class="tag-pill hl">字典：星芒手机_字典_V1.xlsx</span>
+                <span class="tag-pill">数据：星芒手机_帖子与评论.xlsx</span>
+              </div>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>原文片段</th>
+                    <th>相关性</th>
+                    <th>命中标签（完整路径）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>“小星芒唤起挺快，但方言老听错”</td>
+                    <td><strong>4</strong></td>
+                    <td>性能 / 响应 / 唤起速度<br>准确性 / 语音识别 / 方言识别</td>
+                  </tr>
+                  <tr>
+                    <td>“今天刚下单 OSTA星芒手机，坐等到货”</td>
+                    <td><strong>0</strong></td>
+                    <td><span style="color:#7c828b">（已判断无匹配）</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="mock-btn-bar">
+                <span class="mock-btn-ghost">自动附：打标依据页 &amp; 汇总统计</span>
+                <span class="mock-btn-primary">开始打标</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        codeLabel: "S5",
+        skillName: "social-voc-analysis",
+        shortTitle: "分析层报告 Skill",
+        title: "分析层报告 Skill · 输出证据可追溯的正式报告",
+        subtitle: "围绕舆情、竞品、需求与体验研究，结合定量分布统计与场景原声，直接交付业务可用的 HTML 报告。",
+        role: "洞察与决策",
+        flowDesc: "立项定问题，做观点聚类与 n/N 统计，输出可追溯 HTML 报告。",
+        specs: [
+          {
+            heading: "分析方法",
+            rows: [
+              { k: "立项", v: "先明确研究问题与读者用途，按需组合总览、竞品对比、观点分类、词云、场景旅程等视图。" },
+              { k: "口径", v: "支持本地数据离线分析或按需用 MCP 补采；严格区分亲历自述、教程与品牌推广内容。" }
+            ]
+          },
+          {
+            heading: "报告质量",
+            rows: [
+              { k: "定量", v: "正文与场景模块直接给出有效样本、n/N 占比、多选及未知项，不虚构分母或情绪化臆断。" },
+              { k: "核验", v: "通过 validate_run.py 校验覆盖率与报告数字绑定，每条结论都能就近回看连续原声。" }
+            ]
+          }
+        ],
+        prompt: "使用 social-voc-analysis，基于当前目录的数据研究「小星芒、华为星芒、OSTA星芒手机」，帮我分析核心痛点与用户反馈差异，输出专业、客观、带 n/N 统计和可追溯原声的正式 HTML 报告。",
+        visualLabel: "正式 HTML 分析报告结构示意",
+        visualCaption: "总览直接给结论，主体结合定量分布与场景解释，点击即可核查对应原始帖文与评论。",
+        renderVisual: () => `
+          <div class="schema-card">
+            <div class="schema-head">
+              <span>VOC 深度分析报告 · 页面结构</span>
+              <span class="schema-badge">数文绑定已校验</span>
+            </div>
+            <div class="schema-body">
+              <div class="pill-row">
+                <span class="tag-pill hl">总览结论</span>
+                <span class="tag-pill">竞品比较</span>
+                <span class="tag-pill">观点分类</span>
+                <span class="tag-pill">场景与旅程</span>
+                <span class="tag-pill">原声与方法</span>
+              </div>
+              <div style="display:grid; gap:7px; padding:4px 0;">
+                <div class="bar-row">
+                  <span>高频痛点 A</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+                  <span style="color:#4b525c">68/100</span>
+                </div>
+                <div class="bar-row">
+                  <span>场景诉求 B</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:42%; background:#2f6f64"></div></div>
+                  <span style="color:#4b525c">42/100</span>
+                </div>
+                <div class="bar-row">
+                  <span>待核 / 未知</span>
+                  <div class="bar-track"><div class="bar-fill" style="width:12%; background:#b6afa6"></div></div>
+                  <span style="color:#7c828b">12/100</span>
+                </div>
+              </div>
+              <div class="quote-mini">
+                <strong>可追溯原声：</strong>“上手了华为星芒手机，小星芒语音唤起挺快，但复杂方言指令偶尔会识别错……”
+                <span style="color:#7c828b">（小红书 · 亲历自述 · 原文可回链）</span>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    const step = () => Math.max(0, MODULES.findIndex((m,i) => location.hash === '#' + (i+1)));
+    let currentIdx = step();
+    window.addEventListener('hashchange', () => { currentIdx = step(); renderFlow(); renderDetail(); });
+
+    const flowGrid = document.getElementById("flowGrid");
+    const detailCounter = document.getElementById("detailCounter");
+    const modId = document.getElementById("modId");
+    const modTitle = document.getElementById("modTitle");
+    const modSubtitle = document.getElementById("modSubtitle");
+    const modRole = document.getElementById("modRole");
+    const modCode = document.getElementById("modCode");
+    const leftSpecs = document.getElementById("leftSpecs");
+    const modPrompt = document.getElementById("modPrompt");
+    const visualLabel = document.getElementById("visualLabel");
+    const visualCanvas = document.getElementById("visualCanvas");
+    const visualCaption = document.getElementById("visualCaption");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnCopy = document.getElementById("btnCopy");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderFlow() {
+      flowGrid.innerHTML = MODULES.map((m, i) => `
+        <button class="flow-card ${i === currentIdx ? "active" : ""}" data-index="${i}" type="button">
+          <div class="flow-top">
+            <span class="flow-code">${m.codeLabel}</span>
+            <span class="flow-role">${m.role}</span>
+          </div>
+          <div class="flow-name">${m.shortTitle}</div>
+          <div class="flow-desc">${m.flowDesc}</div>
+        </button>
+      `).join("");
+
+      flowGrid.querySelectorAll(".flow-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectModule(Number(btn.dataset.index), true);
+        });
+      });
+    }
+
+    function renderDetail() {
+      const m = MODULES[currentIdx];
+      detailCounter.textContent = `${currentIdx + 1} / ${MODULES.length}`;
+      modId.textContent = m.codeLabel;
+      modTitle.textContent = m.title;
+      modSubtitle.textContent = m.subtitle;
+      modRole.textContent = m.role;
+      modCode.textContent = m.skillName;
+      document.getElementById('manual').href = currentIdx ? 'skills/guides/' + m.skillName + '.html' : 'skills/mcp/guaikei/overview.html';
+
+      leftSpecs.innerHTML = m.specs.map(s => `
+        <div class="spec-box">
+          <div class="spec-box-title">${s.heading}</div>
+          <div class="kv-list">
+            ${s.rows.map(r => `
+              <div class="kv-row">
+                <span class="kv-key">${r.k}</span>
+                <span class="kv-val">${r.v}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      modPrompt.textContent = m.prompt;
+      visualLabel.textContent = m.visualLabel;
+      visualCanvas.innerHTML = m.renderVisual();
+      visualCaption.textContent = m.visualCaption;
+
+      btnPrev.disabled = currentIdx === 0;
+      btnNext.disabled = currentIdx === MODULES.length - 1;
+    }
+
+    function selectModule(idx, shouldScroll) {
+      currentIdx = Math.max(0, Math.min(MODULES.length - 1, idx));
+      history.replaceState(null, "", "#" + (currentIdx + 1));
+      renderFlow();
+      renderDetail();
+      if (shouldScroll) {
+        document.getElementById("detailSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    btnPrev.addEventListener("click", () => selectModule(currentIdx - 1, false));
+    btnNext.addEventListener("click", () => selectModule(currentIdx + 1, false));
+
+    btnCopy.addEventListener("click", async () => {
+      const text = MODULES[currentIdx].prompt;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已复制执行指令");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        const copied = document.execCommand("copy");
+        ta.remove();
+        showToast(copied ? "已复制执行指令" : "请选中示例指令手动复制");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "ArrowRight" && currentIdx < MODULES.length - 1) {
+        selectModule(currentIdx + 1, false);
+      } else if (e.key === "ArrowLeft" && currentIdx > 0) {
+        selectModule(currentIdx - 1, false);
+      }
+    });
+
+    renderFlow();
+    renderDetail();
+  </script>
+</body>
+</html>
